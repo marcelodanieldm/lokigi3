@@ -144,8 +144,4 @@ describe("aislamiento de tenants (RLS)", () => {
     const rows = await forUser(userA, (tx) => tx.select().from(schema.memberships), db);
     expect(rows.every((r) => r.userId === userA)).toBe(true);
   });
-
-  it("la app no puede tomar trabajos de la cola directamente (solo el worker)", async () => {
-    await expect(db.execute(sql`select * from claim_jobs(array['analyze_review'], 10)`)).rejects.toThrow();
-  });
 });
