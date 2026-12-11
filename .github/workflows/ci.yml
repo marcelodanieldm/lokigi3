@@ -1,0 +1,52 @@
+name: CI
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: lokigi
+          POSTGRES_PASSWORD: lokigi
+          POSTGRES_DB: lokigi
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U lokigi" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL_OWNER: postgres://lokigi:lokigi@localhost:5432/lokigi
+      DATABASE_URL: postgres://lokigi_app:app@localhost:5432/lokigi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Crear roles como en docker/postgres/init.sh
+        env:
+          PGHOST: localhost
+          PGPASSWORD: lokigi
+          POSTGRES_USER: lokigi
+          POSTGRES_DB: lokigi
+          APP_DB_PASSWORD: app
+          N8N_DB_PASSWORD: n8n
+        run: sh docker/postgres/init.sh
+      - run: npm run db:migrate
+      # HU-23: si la prueba de aislamiento falla, no se despliega.
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t lokigi3-app .
