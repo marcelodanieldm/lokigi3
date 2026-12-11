@@ -1,0 +1,88 @@
+# Lokigi3 en un solo VPS. Uso: cp .env.example .env, completar, y `docker compose up -d --build`.
+# Solo Caddy expone puertos (80/443). Postgres y n8n quedan en la red interna.
+name: lokigi3
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      N8N_DOMAIN: ${N8N_DOMAIN}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://lokigi_app:${APP_DB_PASSWORD}@postgres:5432/lokigi
+      DATABASE_URL_OWNER: postgres://lokigi:${POSTGRES_PASSWORD}@postgres:5432/lokigi
+      BETTER_AUTH_URL: https://${DOMAIN}
+    volumes:
+      - files:/app/files # PDFs, audios y logos (disco del VPS)
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lokigi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: lokigi
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lokigi -d lokigi"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  n8n:
+    image: n8nio/n8n:latest
+    restart: unless-stopped
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_USER: n8n
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY}
+      N8N_HOST: ${N8N_DOMAIN}
+      N8N_PROTOCOL: https
+      WEBHOOK_URL: https://${N8N_DOMAIN}/
+      GENERIC_TIMEZONE: America/Argentina/Buenos_Aires
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      # n8n habla con la app solo por la API interna, con este token.
+      LOKIGI_INTERNAL_URL: http://app:3000
+      LOKIGI_INTERNAL_TOKEN: ${INTERNAL_API_TOKEN}
+    # El editor no se publica: entrá por túnel SSH o Tailscale a 127.0.0.1:5678.
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/workflows # flujos exportados al repo (RNF-OPE-02)
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  caddy_data:
+  caddy_config:
+  pgdata:
+  n8n_data:
+  files:
