@@ -15,7 +15,6 @@
       "when": 1797030879309,
       "tag": "0001_rls",
       "breakpoints": true
-<<<<<<< HEAD
     },
     {
       "idx": 2,
@@ -23,8 +22,6 @@
       "when": 1797031152844,
       "tag": "0002_cola",
       "breakpoints": true
-=======
->>>>>>> origin/main
     }
   ]
 }
