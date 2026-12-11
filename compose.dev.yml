@@ -1,0 +1,15 @@
+# Solo Postgres, para desarrollar con `npm run dev` en tu máquina.
+# docker compose -f compose.dev.yml up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lokigi
+      POSTGRES_PASSWORD: lokigi
+      POSTGRES_DB: lokigi
+      APP_DB_PASSWORD: app
+      N8N_DB_PASSWORD: n8n
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./docker/postgres/init.sh:/docker-entrypoint-initdb.d/10-init.sh:ro

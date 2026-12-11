@@ -1,0 +1,16 @@
+# HTTPS automático. La app atiende todo el dominio principal.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000
+}
+
+# De n8n solo se publican los webhooks (rutas con secreto); el editor no.
+{$N8N_DOMAIN} {
+	@hooks path /webhook/* /webhook-test/*
+	handle @hooks {
+		reverse_proxy n8n:5678
+	}
+	handle {
+		respond 404
+	}
+}
