@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { forTenant, getDb, schema, type Db } from "@/db";
 import { createGemini, type Llm } from "@/server/ai/llm";
+import { sendEmail } from "@/lib/email";
 import { enqueueJob } from "@/server/jobs";
 
 /**
@@ -24,7 +25,8 @@ export type InboundEmail = z.infer<typeof InboundEmail>;
 export type InboundOutcome =
   | { status: "created"; reviewId: string; tenantId: string }
   | { status: "duplicate" }
-  | { status: "ignored"; reason: "not_review" | "no_location" | "ambiguous_location" }
+  | { status: "forwarding_code_sent" }
+  | { status: "ignored"; reason: "not_review" | "no_location" | "ambiguous_location" | "unknown_requester" }
   | { status: "ai_unavailable" };
 
 type Extracted = {
@@ -67,11 +69,49 @@ const norm = (s: string) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
+/** Gmail manda un código a la casilla de Lokigi3 cuando el dueño activa el reenvío. */
+export function isForwardingConfirmation(e: InboundEmail) {
+  return /forwarding-noreply@google\.com/i.test(e.from);
+}
+
+/**
+ * Le reenvía el código y el enlace de confirmación al dueño que pidió el reenvío, si es el
+ * email de avisos de alguno de los locales. Sin IA: el formato es fijo y lo cubre una regex.
+ */
+async function relayForwardingCode(e: InboundEmail, db: Db, send: typeof sendEmail): Promise<InboundOutcome> {
+  const inbox = (process.env.INBOUND_EMAIL ?? "").toLowerCase();
+  const all = `${e.subject}\n${e.text}`;
+  const requester = emailsIn([all]).find((a) => a !== inbox && !a.endsWith("@google.com") && !a.endsWith("@dmglobal.tech"));
+  if (!requester) return { status: "ignored", reason: "unknown_requester" };
+  const rows = await db.execute<{ tenant_id: string }>(sql`select tenant_id from find_locations_by_notify_email(${requester})`);
+  if (rows.length === 0) return { status: "ignored", reason: "unknown_requester" };
+
+  const code = /#?\b(\d{6,12})\b/.exec(e.subject)?.[1] ?? /\b(\d{6,12})\b/.exec(e.text)?.[1] ?? null;
+  const link = /https:\/\/mail(?:-settings)?\.google\.com\/mail\/[^\s<>"')\]]+/.exec(e.text)?.[0] ?? null;
+  if (!code && !link) return { status: "ignored", reason: "not_review" };
+
+  const lines = [
+    "Gmail pide confirmar que querés reenviar tus avisos de reseñas a Lokigi3.",
+    code ? `Código de confirmación: ${code}` : null,
+    link ? `O confirmá con este enlace de Google: ${link}` : null,
+    "Si no fuiste vos, ignorá este email.",
+  ].filter(Boolean) as string[];
+  const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  await send(
+    requester,
+    "Confirmá el reenvío de tus reseñas a Lokigi3",
+    lines.map((l) => `<p>${esc(l)}</p>`).join(""),
+    lines.join("\n\n"),
+  );
+  return { status: "forwarding_code_sent" };
+}
+
 export async function processInboundEmail(
   email: InboundEmail,
-  deps: { db?: Db; llm?: Llm | null } = {},
+  deps: { db?: Db; llm?: Llm | null; email?: typeof sendEmail } = {},
 ): Promise<InboundOutcome> {
   const db = deps.db ?? getDb();
+  if (isForwardingConfirmation(email)) return relayForwardingCode(email, db, deps.email ?? sendEmail);
   if (!looksLikeGoogleReview(email)) return { status: "ignored", reason: "not_review" };
 
   // 1. ¿De qué local es? Por el email que recibió el aviso de Google.

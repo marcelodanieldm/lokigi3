@@ -50,8 +50,12 @@ export default async function LocalesPage({
               <em>reseñas nuevas</em> (Notificaciones → Clientes → Reseñas).
             </li>
             <li>
-              En el email que recibe esos avisos, creá un filtro que reenvíe los mensajes de Google con la
-              palabra &quot;reseña&quot; a <strong>{inbox ?? "la casilla de Lokigi3"}</strong>.
+              En el email que recibe esos avisos, agregá <strong>{inbox ?? "la casilla de Lokigi3"}</strong> como
+              dirección de reenvío. Gmail manda un código para confirmarla: te lo reenviamos a vos por email.
+            </li>
+            <li>
+              Creá un filtro para los mensajes de <em>businessprofile-noreply@google.com</em> que los reenvíe a esa
+              dirección.
             </li>
             <li>Listo: cada reseña nueva te llega con una respuesta sugerida para copiar y pegar.</li>
           </ol>
