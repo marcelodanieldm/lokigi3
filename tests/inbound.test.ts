@@ -140,3 +140,39 @@ describe("alta de locales", () => {
     }
   });
 });
+
+describe("confirmación del reenvío de Gmail", () => {
+  const confirm = (requester: string) =>
+    InboundEmail.parse({
+      messageId: `<${randomUUID()}@google.com>`,
+      from: "Equipo de Gmail <forwarding-noreply@google.com>",
+      to: ["resenas@dmglobal.tech"],
+      subject: `(#987654321) Confirmación de reenvío de Gmail: recibir correo de ${requester}`,
+      text: `${requester} solicitó reenviar automáticamente su correo a resenas@dmglobal.tech.
+Código de confirmación: 987654321
+Para permitirlo, hacé clic en este enlace: https://mail-settings.google.com/mail/vf-abc123-XYZ
+https://evil.example.com/mail/phish`,
+    });
+
+  it("le reenvía el código y el enlace de Google al dueño del local, sin IA", async () => {
+    const sent: { to: string; text: string }[] = [];
+    const email = async (to: string, _s: string, _h: string, text: string) => void sent.push({ to, text });
+    const { llm, calls } = fakeLlm({});
+    expect(await processInboundEmail(confirm(ownerEmail), { db, llm, email })).toEqual({ status: "forwarding_code_sent" });
+    expect(calls.n).toBe(0);
+    expect(sent[0].to).toBe(ownerEmail);
+    expect(sent[0].text).toContain("987654321");
+    expect(sent[0].text).toContain("https://mail-settings.google.com/mail/vf-abc123-XYZ");
+    expect(sent[0].text).not.toContain("evil.example.com");
+  });
+
+  it("si quien pide el reenvío no es el email de ningún local, no manda nada", async () => {
+    const sent: string[] = [];
+    const email = async (to: string) => void sent.push(to);
+    expect(await processInboundEmail(confirm(`extrano-${run}@example.com`), { db, llm: null, email })).toEqual({
+      status: "ignored",
+      reason: "unknown_requester",
+    });
+    expect(sent).toHaveLength(0);
+  });
+});
