@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getNotificationPrefs } from "@/lib/notifications";
 import { requireTenant } from "@/lib/session";
-import { saveNotifications } from "./actions";
+import { disconnectTelegram, saveNotifications, startTelegramLink } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -9,6 +9,7 @@ const ERRORS: Record<string, string> = {
   datos: "Revisá las opciones.",
   telegram_not_linked: "Primero vinculá tu Telegram.",
   whatsapp_not_in_plan: "WhatsApp está incluido en el plan Pro.",
+  telegram_off: "Los avisos por Telegram todavía no están activos.",
 };
 
 export default async function AjustesPage({
@@ -55,6 +56,30 @@ export default async function AjustesPage({
         )}
         <button type="submit">Guardar</button>
       </form>
+
+      <div className="card">
+        <strong>Telegram</strong>
+        {p.telegramLinked ? (
+          <>
+            <p className="muted">Vinculado. Las reseñas te llegan con botones para copiar la respuesta y abrir Google.</p>
+            <form action={disconnectTelegram}>
+              <button type="submit" className="secondary">
+                Desvincular Telegram
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <p className="muted">
+              Gratis y al instante. Tocá el botón, se abre Telegram y apretás &quot;Iniciar&quot;. El enlace vence en 15
+              minutos.
+            </p>
+            <form action={startTelegramLink}>
+              <button type="submit">Vincular Telegram</button>
+            </form>
+          </>
+        )}
+      </div>
     </main>
   );
 }
