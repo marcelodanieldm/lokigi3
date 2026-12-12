@@ -1,0 +1,58 @@
+# Landing pública de Lokigi3 en lokigi3.dmglobal.tech (Hostinger VPS, detrás de Traefik).
+# Sirve mientras la app no está desplegada; Google la pide para aprobar la API de Business Profile.
+services:
+  landing:
+    image: nginx:alpine
+    container_name: lokigi3-landing
+    restart: unless-stopped
+    command:
+      - /bin/sh
+      - -c
+      - |
+        H=/usr/share/nginx/html
+        mkdir -p $$H/privacidad
+        cat > /tmp/head.html <<'EOF2'
+        <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Lokigi3</title><style>body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f7f7f5;color:#1d1d1b}main{max-width:720px;margin:auto;padding:56px 20px}h1{font-size:clamp(32px,6vw,52px);margin:0 0 16px}h2{margin-top:32px}p,li{font-size:18px;line-height:1.55}a{color:#0b6e4f}.b{display:inline-block;margin-top:16px;padding:12px 20px;border-radius:8px;background:#0b6e4f;color:#fff;text-decoration:none;font-weight:600}footer{margin-top:48px;color:#5f5f5a;font-size:15px}</style></head><body><main>
+        EOF2
+        FOOT='<footer>Lokigi3 es un servicio de DM Global · <a href="/privacidad/">Política de privacidad</a> · <a href="mailto:hola@dmglobal.tech">hola@dmglobal.tech</a></footer></main></body></html>'
+        { cat /tmp/head.html; cat <<'EOF2'
+        <h1>Lokigi3</h1>
+        <p>Lokigi3 ayuda a negocios locales de Latinoamérica a cuidar su reputación en Google: avisa al instante cuando llega una reseña, sugiere respuestas con inteligencia artificial que el dueño aprueba desde Telegram o WhatsApp, y envía cada mes un informe con qué mejorar frente a la competencia.</p>
+        <ul><li>Bandeja de reseñas de tu perfil de Google Business.</li><li>Respuestas sugeridas, con publicación automática solo si la autorizás.</li><li>Alertas de reseñas negativas.</li><li>Informe mensual en PDF y audio.</li></ul>
+        <p>Estamos en etapa piloto en Argentina. Escribinos para sumarte.</p>
+        <a class="b" href="mailto:hola@dmglobal.tech?subject=Quiero%20probar%20Lokigi3">Quiero probarlo</a>
+        EOF2
+        echo "$$FOOT"; } > $$H/index.html
+        { cat /tmp/head.html; cat <<'EOF2'
+        <h1>Política de privacidad</h1>
+        <p>Última actualización: 12 de diciembre de 2026. Responsable: DM Global, contacto <a href="mailto:hola@dmglobal.tech">hola@dmglobal.tech</a>.</p>
+        <h2>Qué datos usamos</h2>
+        <ul><li>Datos de tu cuenta: nombre y email.</li><li>Si conectás tu perfil de Google Business con tu autorización: datos de tus locales y sus reseñas públicas, y un token de acceso que guardamos cifrado.</li><li>El canal que elijas para recibir avisos (Telegram, WhatsApp o email).</li></ul>
+        <h2>Para qué</h2>
+        <p>Solo para prestar el servicio: mostrar y analizar tus reseñas, sugerir y publicar respuestas que vos aprobás, enviarte alertas e informes, y cobrarte el plan elegido. No vendemos datos ni los usamos para publicidad. No cambiamos datos de tu perfil de Google sin tu permiso.</p>
+        <h2>Uso de datos de Google</h2>
+        <p>El uso que Lokigi3 hace de la información recibida de las APIs de Google cumple con la Google API Services User Data Policy, incluidos los requisitos de uso limitado.</p>
+        <h2>Proveedores</h2>
+        <p>Usamos servidores propios y proveedores para email, mensajería, inteligencia artificial y cobros, solo en la medida necesaria para el servicio.</p>
+        <h2>Tus derechos</h2>
+        <p>Podés pedir acceso, corrección o borrado de tus datos, y revocar el acceso a Google en cualquier momento, escribiendo a hola@dmglobal.tech. Al dar de baja la cuenta revocamos el token de Google y borramos tus datos en un plazo de 30 días. Rige la Ley 25.326 de Protección de Datos Personales de Argentina.</p>
+        EOF2
+        echo "$$FOOT"; } > $$H/privacidad/index.html
+        nginx -g 'daemon off;'
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-proxy
+      - traefik.http.routers.lokigi3-landing.rule=Host(`lokigi3.dmglobal.tech`)
+      - traefik.http.routers.lokigi3-landing.entrypoints=web
+      - traefik.http.services.lokigi3-landing.loadbalancer.server.port=80
+      - traefik.http.routers.lokigi3-landing-secure.rule=Host(`lokigi3.dmglobal.tech`)
+      - traefik.http.routers.lokigi3-landing-secure.entrypoints=websecure
+      - traefik.http.routers.lokigi3-landing-secure.tls=true
+      - traefik.http.routers.lokigi3-landing-secure.tls.certresolver=letsencrypt
+    networks:
+      - traefik-proxy
+
+networks:
+  traefik-proxy:
+    external: true
