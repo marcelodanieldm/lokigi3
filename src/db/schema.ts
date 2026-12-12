@@ -149,10 +149,12 @@ export const locations = pgTable(
     address: text(),
     category: text(),
     brandTone: text(),
+    /** Email que recibe los avisos de Google de este local (lo reenvía a Lokigi3). */
+    notifyEmail: text(),
     autoReplyRules: jsonb().notNull().default(sql`'{"autoPublishMinStars":4,"delayMinutes":30}'::jsonb`),
     ...timestamps,
   },
-  (t) => [index().on(t.tenantId)],
+  (t) => [index().on(t.tenantId), index().on(t.notifyEmail)],
 );
 
 export const reviewStatus = pgEnum("review_status", [

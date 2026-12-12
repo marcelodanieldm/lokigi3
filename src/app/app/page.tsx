@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { listLocations } from "@/lib/locations";
 import { requireTenant } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
@@ -6,6 +8,7 @@ const STATUS_LABEL = { trial: "Prueba", activo: "Activo", moroso: "Pago pendient
 
 export default async function Dashboard() {
   const { user, tenant } = await requireTenant();
+  const locations = await listLocations(tenant.id);
   const daysLeft = tenant.trialUntil
     ? Math.max(0, Math.ceil((tenant.trialUntil.getTime() - Date.now()) / 86_400_000))
     : null;
@@ -19,8 +22,16 @@ export default async function Dashboard() {
         {tenant.status === "trial" && daysLeft !== null && <> · te quedan {daysLeft} días de prueba</>}
       </div>
       <div className="card">
-        <strong>Próximo paso:</strong> conectar tu perfil de Google Business. (Llega en el próximo
-        cambio.)
+        {locations.length === 0 ? (
+          <>
+            <strong>Próximo paso:</strong> <Link href="/app/locales">agregá tu local</Link> y reenvianos los
+            avisos de reseñas de Google.
+          </>
+        ) : (
+          <>
+            <strong>Locales:</strong> {locations.length} · <Link href="/app/locales">ver y configurar</Link>
+          </>
+        )}
       </div>
     </main>
   );

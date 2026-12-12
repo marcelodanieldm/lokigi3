@@ -9,6 +9,8 @@ import type { PlaceSnapshot } from "@/server/audit/types";
 
 let db: Db;
 const run = randomUUID().slice(0, 8);
+// IPs propias de cada corrida, para que restos de otra corrida del mismo día no cuenten en el límite.
+const net = `10.${Number.parseInt(run.slice(0, 2), 16)}.${Number.parseInt(run.slice(2, 4), 16)}`;
 const placeId = `place_${run}_xxxxxxxx`;
 const created: string[] = [];
 
@@ -61,19 +63,19 @@ describe("auditoría gratis", () => {
     const { client, calls } = fakePlaces();
     const email = `c-${run}@example.com`;
     for (let i = 0; i < 3; i++) {
-      const r = await runAudit({ placeId: `${placeId}_${i}`, email, ip: `10.1.0.${i}` }, { db, places: client });
+      const r = await runAudit({ placeId: `${placeId}_${i}`, email, ip: `${net}.${i}` }, { db, places: client });
       expect(r.ok).toBe(true);
       if (r.ok) created.push(r.id);
     }
     const before = { ...calls };
-    expect(await runAudit({ placeId: `${placeId}_9`, email, ip: "10.1.0.9" }, { db, places: client })).toEqual({
+    expect(await runAudit({ placeId: `${placeId}_9`, email, ip: `${net}.9` }, { db, places: client })).toEqual({
       ok: false,
       reason: "rate_limited",
     });
     expect(calls).toEqual(before);
     // misma IP con otro email también corta
     expect(
-      await runAudit({ placeId: `${placeId}_8`, email: `d-${run}@example.com`, ip: "10.1.0.0" }, { db, places: client }),
+      await runAudit({ placeId: `${placeId}_8`, email: `d-${run}@example.com`, ip: `${net}.0` }, { db, places: client }),
     ).toMatchObject({ ok: true });
   });
 
