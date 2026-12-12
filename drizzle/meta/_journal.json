@@ -29,6 +29,20 @@
       "when": 1797034348695,
       "tag": "0003_auditorias",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797034699254,
+      "tag": "0004_aviso_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797034699862,
+      "tag": "0005_buscar_local",
+      "breakpoints": true
     }
   ]
 }
