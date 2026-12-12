@@ -129,6 +129,8 @@ export const memberships = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     role: memberRole().notNull(),
+    /** Qué reseñas le avisamos a esta persona en este negocio: todas | negativas (1 a 3 estrellas) | ninguna. */
+    notifyReviews: text().notNull().default("todas"),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex().on(t.tenantId, t.userId), index().on(t.userId)],
@@ -151,6 +153,8 @@ export const locations = pgTable(
     brandTone: text(),
     /** Email que recibe los avisos de Google de este local (lo reenvía a Lokigi3). */
     notifyEmail: text(),
+    /** El cliente puede pausar la lectura de reseñas de un local sin borrarlo. */
+    inboundEnabled: boolean().notNull().default(true),
     autoReplyRules: jsonb().notNull().default(sql`'{"autoPublishMinStars":4,"delayMinutes":30}'::jsonb`),
     ...timestamps,
   },

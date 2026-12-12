@@ -31,8 +31,13 @@ export default async function LocalesPage({
 
       {locations.map((l) => (
         <div className="card" key={l.id}>
-          <strong>{l.name}</strong>
-          <div className="muted">Avisos de Google en: {l.notifyEmail ?? "sin configurar"}</div>
+          <strong>
+            <Link href={`/app/locales/${l.id}`}>{l.name}</Link>
+          </strong>
+          <div className="muted">
+            Avisos de Google en: {l.notifyEmail ?? "sin configurar"}
+            {!l.inboundEnabled && " · lectura pausada"}
+          </div>
         </div>
       ))}
 

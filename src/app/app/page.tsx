@@ -29,7 +29,8 @@ export default async function Dashboard() {
           </>
         ) : (
           <>
-            <strong>Locales:</strong> {locations.length} · <Link href="/app/locales">ver y configurar</Link>
+            <strong>Locales:</strong> {locations.length} · <Link href="/app/locales">ver y configurar</Link> ·{" "}
+            <Link href="/app/ajustes">avisos</Link>
           </>
         )}
       </div>
