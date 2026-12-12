@@ -22,6 +22,13 @@
       "when": 1797031152844,
       "tag": "0002_cola",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797034348695,
+      "tag": "0003_auditorias",
+      "breakpoints": true
     }
   ]
 }
