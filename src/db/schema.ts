@@ -229,3 +229,26 @@ export const auditLog = pgTable(
   },
   (t) => [index().on(t.tenantId, t.createdAt)],
 );
+
+/* ---------- Auditorías de perfiles de Google Maps ---------- */
+
+/*
+ * Sin RLS a propósito: la auditoría existe antes que el tenant (prospectos).
+ * Se lee solo por id (uuid aleatorio) y nunca se lista desde la app.
+ */
+export const audits = pgTable(
+  "audits",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    placeId: text().notNull(),
+    placeName: text().notNull(),
+    email: text().notNull(),
+    ipHash: text(),
+    agencyId: uuid(),
+    score: integer().notNull(),
+    result: jsonb().notNull(),
+    convertedTenantId: uuid().references(() => tenants.id, { onDelete: "set null" }),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.placeId, t.createdAt), index().on(t.email, t.createdAt), index().on(t.ipHash, t.createdAt)],
+);

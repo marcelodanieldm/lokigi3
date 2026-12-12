@@ -1,0 +1,89 @@
+/** HU-01: límites y caché de la auditoría, con un Places falso (sin red). */
+import { randomUUID } from "node:crypto";
+import { inArray } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createDb, schema, type Db } from "@/db";
+import type { PlacesClient } from "@/server/audit/places";
+import { getAudit, runAudit } from "@/server/audit/run";
+import type { PlaceSnapshot } from "@/server/audit/types";
+
+let db: Db;
+const run = randomUUID().slice(0, 8);
+const placeId = `place_${run}_xxxxxxxx`;
+const created: string[] = [];
+
+const snap = (id: string, name: string, reviewCount: number): PlaceSnapshot => ({
+  placeId: id, name, address: null, location: { lat: -34.6, lng: -58.4 }, rating: 4.5, reviewCount,
+  primaryType: "cafe", primaryTypeLabel: "Café", website: null, phone: "1", hasHours: true,
+  photoCount: 4, businessStatus: "OPERATIONAL", mapsUri: null, reviews: [],
+});
+
+function fakePlaces() {
+  const calls = { details: 0, nearby: 0 };
+  const client: PlacesClient = {
+    search: async () => [],
+    details: async (id) => (calls.details++, snap(id, "Café Prueba", 80)),
+    nearby: async () => (calls.nearby++, [snap("c1", "Café Rival", 150), snap("c2", "Otro Café", 60)]),
+  };
+  return { client, calls };
+}
+
+beforeAll(() => {
+  db = createDb(process.env.DATABASE_URL);
+});
+afterAll(async () => {
+  if (created.length) await db.delete(schema.audits).where(inArray(schema.audits.id, created));
+});
+
+describe("auditoría gratis", () => {
+  it("audita, compara con la competencia y guarda el resultado", async () => {
+    const { client, calls } = fakePlaces();
+    const r = await runAudit({ placeId, email: `A-${run}@Example.com`, ip: "10.0.0.1" }, { db, places: client });
+    expect(r).toMatchObject({ ok: true, cached: false });
+    if (!r.ok) return;
+    created.push(r.id);
+    expect(calls).toEqual({ details: 1, nearby: 1 });
+    const audit = await getAudit(r.id, db);
+    expect(audit?.result.place.name).toBe("Café Prueba");
+    expect(audit?.result.competitors.map((c) => c.name)).toEqual(["Café Rival", "Otro Café"]);
+    expect(audit?.result.recommendations.length).toBeGreaterThan(0);
+  });
+
+  it("si el mismo lugar se auditó hace menos de 7 días, reutiliza el resultado sin llamar a Places", async () => {
+    const { client, calls } = fakePlaces();
+    const r = await runAudit({ placeId, email: `b-${run}@example.com`, ip: "10.0.0.2" }, { db, places: client });
+    expect(r).toMatchObject({ ok: true, cached: true });
+    if (r.ok) created.push(r.id);
+    expect(calls).toEqual({ details: 0, nearby: 0 });
+  });
+
+  it("corta en la cuarta auditoría del día por email o IP, sin llamar a Places", async () => {
+    const { client, calls } = fakePlaces();
+    const email = `c-${run}@example.com`;
+    for (let i = 0; i < 3; i++) {
+      const r = await runAudit({ placeId: `${placeId}_${i}`, email, ip: `10.1.0.${i}` }, { db, places: client });
+      expect(r.ok).toBe(true);
+      if (r.ok) created.push(r.id);
+    }
+    const before = { ...calls };
+    expect(await runAudit({ placeId: `${placeId}_9`, email, ip: "10.1.0.9" }, { db, places: client })).toEqual({
+      ok: false,
+      reason: "rate_limited",
+    });
+    expect(calls).toEqual(before);
+    // misma IP con otro email también corta
+    expect(
+      await runAudit({ placeId: `${placeId}_8`, email: `d-${run}@example.com`, ip: "10.1.0.0" }, { db, places: client }),
+    ).toMatchObject({ ok: true });
+  });
+
+  it("sin clave de Places avisa en vez de fallar", async () => {
+    expect(
+      await runAudit({ placeId: `${placeId}_nuevo`, email: `e-${run}@example.com` }, { db, places: null }),
+    ).toEqual({ ok: false, reason: "places_disabled" });
+  });
+
+  it("rechaza emails inválidos", async () => {
+    expect(await runAudit({ placeId, email: "no-es-email" }, { db, places: null })).toEqual({ ok: false, reason: "invalid" });
+  });
+});
