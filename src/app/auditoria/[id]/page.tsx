@@ -11,6 +11,15 @@ const num = (n: number | null, d = 1) =>
 export default async function AuditResultPage({ params }: { params: Promise<{ id: string }> }) {
   const audit = await getAudit((await params).id);
   if (!audit) notFound();
+  if (!audit.live) {
+    return (
+      <main>
+        <p className="muted">Auditoría del {audit.createdAt.toLocaleDateString("es-AR")}</p>
+        <h1>Tu puntaje: {audit.score} / 100</h1>
+        <p>No pudimos traer el detalle de Google en este momento. Probá recargar en unos minutos.</p>
+      </main>
+    );
+  }
   const { place, competitors, benchmark, score, checks, recommendations } = audit.result;
   const verdict = score >= 80 ? "Muy bien" : score >= 60 ? "Bien, con margen" : score >= 40 ? "Flojo" : "Necesita atención";
 

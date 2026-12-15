@@ -246,8 +246,8 @@ export const audits = pgTable(
   "audits",
   {
     id: uuid().primaryKey().defaultRandom(),
+    /** Único dato de Places que se guarda (política de Google Maps Platform). */
     placeId: text().notNull(),
-    placeName: text().notNull(),
     email: text().notNull(),
     ipHash: text(),
     agencyId: uuid(),

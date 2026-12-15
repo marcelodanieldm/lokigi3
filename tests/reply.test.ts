@@ -82,6 +82,7 @@ describe("respuesta sugerida", () => {
     expect(await draftReply(tenantId, id, { db, llm })).toBe("drafted");
     expect(prompts[0]).toContain("Firmá como Lucía");
     expect(prompts[0]).not.toContain("@example.com");
+    expect(prompts[0]).not.toContain("Ana");
     expect(await getReview(id)).toMatchObject({ status: "sugerida", replyText: "¡Gracias, Ana!" });
     const jobs = await forTenant(tenantId, (tx) => tx.select().from(schema.jobs).where(eq(schema.jobs.type, "notify_review")), db);
     expect(jobs.some((j) => j.payload && (j.payload as { reviewId?: string }).reviewId === id)).toBe(true);

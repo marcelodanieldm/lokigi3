@@ -17,10 +17,11 @@ let tenantId: string;
 let locId: string;
 
 const fakeLlm = (out: Partial<{ isNewReview: boolean; businessName: string | null; reviewerName: string | null; stars: number | null; text: string | null }>) => {
-  const calls = { n: 0 };
+  const calls = { n: 0, prompts: [] as string[] };
   const llm: Llm = {
-    json: async <T,>() => {
+    json: async <T,>(prompt: string) => {
       calls.n++;
+      calls.prompts.push(prompt);
       return { isNewReview: true, businessName: "Parrilla Don Tito", reviewerName: "Ana", stars: 2, text: "Tardaron mucho", ...out } as T;
     },
   };
@@ -65,9 +66,11 @@ afterAll(async () => {
 
 describe("reseñas por email", () => {
   it("crea la reseña en el local correcto y encola el borrador de respuesta", async () => {
-    const { llm } = fakeLlm({});
+    const { llm, calls } = fakeLlm({});
     const r = await processInboundEmail(mail(), { db, llm });
     expect(r.status).toBe("created");
+    // A Gemini no le llegan ni el nombre de quien escribió ni el email del dueño.
+    expect(calls.prompts[0]).not.toMatch(/Ana|@example\.com/i);
     if (r.status !== "created") return;
     const [rev] = await forTenant(tenantId, (tx) => tx.select().from(schema.reviews).where(eq(schema.reviews.id, r.reviewId)), db);
     expect(rev).toMatchObject({ locationId: locId, stars: 2, author: "Ana", body: "Tardaron mucho", source: "google_email" });

@@ -57,6 +57,13 @@
       "when": 1797035039390,
       "tag": "0007_config_funcion",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797363413128,
+      "tag": "0008_sin_datos_places",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 /** HU-01: límites y caché de la auditoría, con un Places falso (sin red). */
 import { randomUUID } from "node:crypto";
-import { inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDb, schema, type Db } from "@/db";
 import type { PlacesClient } from "@/server/audit/places";
@@ -24,7 +24,8 @@ function fakePlaces() {
   const calls = { details: 0, nearby: 0 };
   const client: PlacesClient = {
     search: async () => [],
-    details: async (id) => (calls.details++, snap(id, "Café Prueba", 80)),
+    details: async (id) =>
+      (calls.details++, id === "c1" ? snap(id, "Café Rival", 150) : id === "c2" ? snap(id, "Otro Café", 60) : snap(id, "Café Prueba", 80)),
     nearby: async () => (calls.nearby++, [snap("c1", "Café Rival", 150), snap("c2", "Otro Café", 60)]),
   };
   return { client, calls };
@@ -45,10 +46,21 @@ describe("auditoría gratis", () => {
     if (!r.ok) return;
     created.push(r.id);
     expect(calls).toEqual({ details: 1, nearby: 1 });
-    const audit = await getAudit(r.id, db);
-    expect(audit?.result.place.name).toBe("Café Prueba");
-    expect(audit?.result.competitors.map((c) => c.name)).toEqual(["Café Rival", "Otro Café"]);
-    expect(audit?.result.recommendations.length).toBeGreaterThan(0);
+    // Política de Google Maps Platform: solo se guardan place_ids y nuestros cálculos.
+    const [row] = await db.select().from(schema.audits).where(eq(schema.audits.id, r.id));
+    const stored = JSON.stringify(row.result);
+    expect(stored).not.toMatch(/Café|Rival|"lat"|"name"|"rating":|"reviewCount"/);
+    expect(row.result).toMatchObject({ version: 2, competitorIds: ["c1", "c2"] });
+    // Al mostrarla se vuelven a pedir los datos a Places.
+    const audit = await getAudit(r.id, { db, places: client });
+    expect(audit?.live).toBe(true);
+    if (!audit?.live) return;
+    expect(audit.result.place.name).toBe("Café Prueba");
+    expect(audit.result.competitors.map((c) => c.name)).toEqual(["Café Rival", "Otro Café"]);
+    expect(audit.result.recommendations.length).toBeGreaterThan(0);
+    expect(calls).toEqual({ details: 4, nearby: 1 });
+    // Sin Places, solo el puntaje.
+    expect(await getAudit(r.id, { db, places: null })).toMatchObject({ live: false, score: audit.result.score });
   });
 
   it("si el mismo lugar se auditó hace menos de 7 días, reutiliza el resultado sin llamar a Places", async () => {
