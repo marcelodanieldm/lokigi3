@@ -1,0 +1,90 @@
+# Proyecto "lokigi3-app" en el VPS de Hostinger (compartido con DM Global), detrás de Traefik.
+# No publica 80/443 ni 3000/5432 (los usa el CRM): la web entra por Traefik y el correo por el 25.
+# Variables (se cargan en Hostinger, nunca en el repo): ver deploy/app/README.md.
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: lokigi3-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: lokigi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: lokigi
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lokigi -d lokigi"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: ${LOKIGI3_IMAGE:-lokigi3-app:latest}
+    pull_policy: missing
+    container_name: lokigi3-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://lokigi_app:${APP_DB_PASSWORD}@db:5432/lokigi
+      DATABASE_URL_OWNER: postgres://lokigi:${POSTGRES_PASSWORD}@db:5432/lokigi
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      BETTER_AUTH_URL: https://${DOMAIN}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      INBOUND_EMAIL: ${INBOUND_EMAIL}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      PLACES_API_KEY: ${PLACES_API_KEY:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-Lokigi3 <hola@dmglobal.tech>}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+    volumes:
+      - files:/app/files
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=traefik-proxy
+      - traefik.http.routers.lokigi3-app.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.lokigi3-app.entrypoints=web
+      - traefik.http.services.lokigi3-app.loadbalancer.server.port=3000
+      - traefik.http.routers.lokigi3-app-secure.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.lokigi3-app-secure.entrypoints=websecure
+      - traefik.http.routers.lokigi3-app-secure.tls=true
+      - traefik.http.routers.lokigi3-app-secure.tls.certresolver=letsencrypt
+    networks:
+      - default
+      - traefik-proxy
+
+  # Recibe los avisos de reseñas reenviados (MX de lokigi3.dmglobal.tech → este VPS).
+  smtp-in:
+    image: ${LOKIGI3_IMAGE:-lokigi3-app:latest}
+    pull_policy: missing
+    container_name: lokigi3-smtp-in
+    restart: unless-stopped
+    command: ["node", "smtp-in/server.mjs"]
+    healthcheck:
+      disable: true
+    depends_on:
+      - app
+    environment:
+      INBOUND_EMAIL: ${INBOUND_EMAIL}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      APP_INTERNAL_URL: http://app:3000
+    ports:
+      - "25:2525"
+
+volumes:
+  pgdata:
+  files:
+
+networks:
+  traefik-proxy:
+    external: true

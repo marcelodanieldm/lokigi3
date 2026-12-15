@@ -1,0 +1,38 @@
+# Proyecto "lokigi3-build" en el VPS: baja el repo privado con una llave de solo lectura (DEPLOY_KEY,
+# deploy key del repo) y arma la imagen lokigi3-app:latest en el Docker del propio VPS.
+# Se corre una vez por versión: Hostinger → Docker → lokigi3-build → Reiniciar. Después, actualizar lokigi3-app.
+services:
+  clone:
+    image: alpine/git:latest
+    restart: "no"
+    environment:
+      DEPLOY_KEY: ${DEPLOY_KEY}
+      REF: ${REF:-main}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        umask 077
+        printf '%s\n' "$$DEPLOY_KEY" | tr '|' '\n' > /tmp/key
+        echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > /tmp/known_hosts
+        export GIT_SSH_COMMAND='ssh -i /tmp/key -o UserKnownHostsFile=/tmp/known_hosts -o StrictHostKeyChecking=yes'
+        rm -rf /src/repo
+        git clone --depth 1 --branch "$$REF" git@github.com:marcelodanieldm/lokigi3.git /src/repo
+        rm -f /tmp/key
+        git -C /src/repo log --oneline -1
+    volumes:
+      - src:/src
+
+  build:
+    image: docker:cli
+    restart: "no"
+    depends_on:
+      clone:
+        condition: service_completed_successfully
+    command: ["docker", "build", "-t", "lokigi3-app:latest", "/src/repo"]
+    volumes:
+      - src:/src:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  src:
