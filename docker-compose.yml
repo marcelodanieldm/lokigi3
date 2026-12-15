@@ -33,6 +33,22 @@ services:
       postgres:
         condition: service_healthy
 
+  # Recibe los avisos de reseñas que reenvían los dueños (MX de INBOUND_EMAIL apuntando al VPS).
+  smtp-in:
+    build: .
+    restart: unless-stopped
+    command: ["node", "smtp-in/server.mjs"]
+    environment:
+      INBOUND_EMAIL: ${INBOUND_EMAIL}
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN}
+      APP_INTERNAL_URL: http://app:3000
+    ports:
+      - "25:2525"
+    healthcheck:
+      disable: true
+    depends_on:
+      - app
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped

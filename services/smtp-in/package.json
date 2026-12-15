@@ -1,0 +1,10 @@
+{
+  "name": "lokigi3-smtp-in",
+  "private": true,
+  "type": "module",
+  "description": "Recibe por SMTP los avisos de reseñas que reenvían los dueños y los pasa a la app.",
+  "dependencies": {
+    "mailparser": "3.15.4",
+    "smtp-server": "3.21.11"
+  }
+}
