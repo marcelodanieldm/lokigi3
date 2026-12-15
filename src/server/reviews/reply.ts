@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { forTenant, getDb, schema, type Db } from "@/db";
 import { sendEmail } from "@/lib/email";
 import type { Llm } from "@/server/ai/llm";
+import { maskBusinessData, redactPII } from "@/server/ai/redact";
 import { enqueueJob } from "@/server/jobs";
 import type { Telegram } from "@/server/notify/telegram";
 
@@ -32,20 +33,24 @@ export async function draftReply(tenantId: string, reviewId: string, deps: { db?
   if (!data || data.review.status !== "nueva") return "skipped" as const;
 
   const { review, loc } = data;
+  // Sin datos personales para la IA: ni el nombre del autor ni emails o teléfonos de la reseña.
+  // Los datos de contacto del propio negocio (en sus indicaciones) viajan como [DATO1] y se restauran.
+  const tone = maskBusinessData(loc.brandTone?.trim() || "Cercano y cálido, sin exagerar.");
   const out = await deps.llm.json<{ reply: string }>(
     [
       `Sos quien responde las reseñas de Google de "${loc.name}". Escribí la respuesta pública del negocio.`,
       "Reglas: en el idioma de la reseña; sin inventar datos (horarios, promociones, nombres de empleados);",
       "si es negativa, reconocé el problema sin discutir e invitá a seguir la conversación en privado;",
       "si es positiva, agradecé mencionando algo concreto de la reseña; máximo 4 oraciones; sin hashtags ni emojis.",
-      `Indicaciones del negocio: ${loc.brandTone?.trim() || "Cercano y cálido, sin exagerar."}`,
+      "No uses el nombre de quien escribió la reseña. Si las indicaciones traen marcas como [DATO1], copialas tal cual.",
+      `Indicaciones del negocio: ${tone.masked}`,
       "",
-      `Reseña de ${review.author ?? "un cliente"} (${review.stars} de 5 estrellas):`,
-      review.body?.trim() || "(sin texto, solo estrellas)",
+      `Reseña de un cliente (${review.stars} de 5 estrellas):`,
+      redactPII(review.body?.trim() || "(sin texto, solo estrellas)", [review.author]),
     ].join("\n"),
     REPLY_SCHEMA,
   );
-  const reply = out.reply?.trim().slice(0, 4000);
+  const reply = tone.restore(out.reply?.trim() ?? "").slice(0, 4000);
   if (!reply) throw new Error("respuesta vacía");
 
   await forTenant(

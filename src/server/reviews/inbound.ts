@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { forTenant, getDb, schema, type Db } from "@/db";
 import { createGemini, type Llm } from "@/server/ai/llm";
+import { redactPII, reviewerFromSubject } from "@/server/ai/redact";
 import { sendEmail } from "@/lib/email";
 import { enqueueJob } from "@/server/jobs";
 
@@ -32,7 +33,6 @@ export type InboundOutcome =
 type Extracted = {
   isNewReview: boolean;
   businessName: string | null;
-  reviewerName: string | null;
   stars: number | null;
   text: string | null;
 };
@@ -42,11 +42,10 @@ const EXTRACT_SCHEMA = {
   properties: {
     isNewReview: { type: "BOOLEAN" },
     businessName: { type: "STRING", nullable: true },
-    reviewerName: { type: "STRING", nullable: true },
     stars: { type: "INTEGER", nullable: true },
     text: { type: "STRING", nullable: true },
   },
-  required: ["isNewReview", "businessName", "reviewerName", "stars", "text"],
+  required: ["isNewReview", "businessName", "stars", "text"],
 };
 
 /** Filtro barato antes de gastar IA: tiene que parecer un aviso de Google. */
@@ -127,16 +126,18 @@ export async function processInboundEmail(
   // 2. Extraer la reseña con IA (los formatos de Google cambian; las reglas se rompen).
   const llm = deps.llm === undefined ? createGemini() : deps.llm;
   if (!llm) return { status: "ai_unavailable" };
+  // A la IA no van datos personales: el nombre del autor sale del asunto y se reemplaza por una etiqueta.
+  const reviewerName = reviewerFromSubject(email.subject);
   const ex = await llm.json<Extracted>(
     [
       "Este es un email de Google que avisa sobre actividad en un Perfil de Negocio.",
-      "Si avisa de una reseña nueva, extraé: nombre del negocio, nombre de quien escribió la reseña,",
-      "estrellas (1 a 5) y el texto completo de la reseña tal cual (null si no tiene texto).",
+      "Si avisa de una reseña nueva, extraé: nombre del negocio, estrellas (1 a 5) y el texto completo",
+      "de la reseña tal cual (null si no tiene texto). Los datos personales vienen ocultos como [cliente], [email], etc.",
       "Si no es un aviso de reseña nueva (por ejemplo, un resumen mensual o una pregunta), isNewReview = false.",
       "",
-      `Asunto: ${email.subject}`,
+      `Asunto: ${redactPII(email.subject, [reviewerName])}`,
       "Cuerpo:",
-      email.text.slice(0, 8000),
+      redactPII(email.text.slice(0, 8000), [reviewerName]),
     ].join("\n"),
     EXTRACT_SCHEMA,
   );
@@ -163,7 +164,7 @@ export async function processInboundEmail(
         locationId: t.location_id,
         source: "google_email",
         externalId,
-        author: ex.reviewerName?.slice(0, 200) ?? null,
+        author: reviewerName?.slice(0, 200) ?? null,
         stars: ex.stars!,
         body: ex.text?.slice(0, 10_000) ?? null,
         reviewedAt,

@@ -67,3 +67,16 @@ export type AuditResult = {
   checks: Check[];
   recommendations: Recommendation[];
 };
+
+/**
+ * Lo único que guardamos de una auditoría. Las políticas de Google Maps Platform solo permiten
+ * guardar el identificador del lugar (place_id): nombres, notas, fotos y reseñas de Places no se
+ * guardan y se vuelven a pedir al mostrar la auditoría. El puntaje y los pesos son cálculo nuestro.
+ */
+export type StoredAudit = {
+  version: 2;
+  generatedAt: string;
+  competitorIds: string[];
+  score: number;
+  checks: { id: CheckId; score: number }[];
+};
