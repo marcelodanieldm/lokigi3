@@ -1,0 +1,643 @@
+{
+  "name": "Lokigi3 · 04 Auditoría gratis del perfil de Google Maps",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Auditoría gratis de tu perfil de Google Maps",
+        "formDescription": "Comparamos tu perfil con tus 5 competidores más cercanos y te mandamos por email un puntaje de 0 a 100 con las mejoras que más te convienen. Privacidad: https://lokigi3.dmglobal.tech/privacidad",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre del negocio",
+              "requiredField": true,
+              "placeholder": "Panadería La Espiga"
+            },
+            {
+              "fieldLabel": "Dirección o ciudad",
+              "requiredField": true,
+              "placeholder": "Av. Corrientes 1234, CABA"
+            },
+            {
+              "fieldLabel": "Tu email",
+              "fieldType": "email",
+              "requiredField": true
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "lokigi3-auditoria",
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "¡Gracias! En unos minutos te llega el informe a tu email."
+            }
+          }
+        }
+      },
+      "id": "d57311e0-6d3c-5c1b-8f98-a366f9382251",
+      "name": "Formulario de auditoría",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "d0c044b5-cb5d-52da-add8-a91aa0f1b70e"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e57a4f09-74c2-59db-b51d-e505837b08aa",
+              "name": "sheetId",
+              "value": "1mb1p1yK0ZkCcdNJE8Q_ZryT3FZGmpSGFqv07uqyT3Rc",
+              "type": "string"
+            },
+            {
+              "id": "8a2cd621-4c53-5469-87f7-01b1bfddaef5",
+              "name": "bandejaResenas",
+              "value": "PEGAR_GMAIL_DE_LOKIGI3@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "8dfbe0d0-4ed3-5643-b497-dd8577b31f22",
+              "name": "remitente",
+              "value": "Lokigi3 <hola@dmglobal.tech>",
+              "type": "string"
+            },
+            {
+              "id": "281e9f75-bd34-5c4a-a668-5e2702cb06c3",
+              "name": "botUsuario",
+              "value": "PEGAR_USUARIO_DEL_BOT_SIN_ARROBA",
+              "type": "string"
+            },
+            {
+              "id": "6ce1ca60-c20c-533b-b8d9-ad0b2a46fabb",
+              "name": "adminChatId",
+              "value": "PEGAR_TU_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "c701d083-fa07-526f-99e5-78b7ed72dbd9",
+              "name": "geminiModelo",
+              "value": "gemini-3.5-flash-lite",
+              "type": "string"
+            },
+            {
+              "id": "8b4ff5b4-9624-51d3-899c-0387960a14ac",
+              "name": "region",
+              "value": "AR",
+              "type": "string"
+            },
+            {
+              "id": "a046e447-d2d0-50a6-a7ab-9d198bd63bd4",
+              "name": "diasPrueba",
+              "value": "14",
+              "type": "string"
+            },
+            {
+              "id": "85e08fab-68d6-5cd2-8017-b2472111f4bb",
+              "name": "urlAlta",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-alta",
+              "type": "string"
+            },
+            {
+              "id": "af9712a4-2f3d-5d98-85d1-db973cd26af3",
+              "name": "urlAuditoria",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-auditoria",
+              "type": "string"
+            },
+            {
+              "id": "1b40796a-6038-5729-bcd7-612fc0e4548d",
+              "name": "linkPagoEsencial",
+              "value": "PEGAR_LINK_MP_ESENCIAL",
+              "type": "string"
+            },
+            {
+              "id": "99d9046e-945e-537c-8d8d-338b8b30ddd8",
+              "name": "linkPagoPro",
+              "value": "PEGAR_LINK_MP_PRO",
+              "type": "string"
+            },
+            {
+              "id": "734242f0-72b6-59a0-99e6-768d9ff12ad2",
+              "name": "linkPagoAgencia",
+              "value": "PEGAR_LINK_MP_AGENCIA",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "86935daa-233d-5b69-bfb7-a3b3255ed0e5",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Auditorías"
+        },
+        "options": {}
+      },
+      "id": "5da1cb47-e4e5-5c65-93a0-8c246877b1f8",
+      "name": "Leer auditorías",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst f = $('Formulario de auditoría').first().json;\nconst cfg = $('Config').first().json;\nconst email = String(f['Tu email'] ?? '').trim().toLowerCase();\n// Máximo 3 auditorías por email por día, para no gastar el cupo gratis de Places.\nconst deHoy = $('Leer auditorías').all().map((i) => i.json).filter((a) => String(a.email).toLowerCase() === email && a.fecha === hoy());\nif (!email || deHoy.length >= 3) return [];\nreturn [{ json: { email, negocio: String(f['Nombre del negocio']).trim(), direccion: String(f['Dirección o ciudad']).trim(),\n  busqueda: { textQuery: `${f['Nombre del negocio']}, ${f['Dirección o ciudad']}`, languageCode: 'es', regionCode: cfg.region, pageSize: 1 } } }];\n"
+      },
+      "id": "6c99a936-5d28-5c34-9091-6c10a187e680",
+      "name": "Validar y buscar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.id"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.busqueda) }}"
+      },
+      "id": "c549a84e-7c3d-5ccb-8602-cd94951e6c6b",
+      "name": "Places: buscar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Places API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "2db7563d-ed7c-5d94-bfbb-c5972d94817a",
+              "leftValue": "={{ !!$json.places?.[0]?.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "eb735f2c-6498-5524-adae-eafc5fd56a60",
+      "name": "¿Lo encontré?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://places.googleapis.com/v1/places/{{ $json.places[0].id }}?languageCode=es",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "id,displayName,formattedAddress,location,rating,userRatingCount,primaryType,primaryTypeDisplayName,websiteUri,nationalPhoneNumber,regularOpeningHours,photos,businessStatus,googleMapsUri,reviews"
+            }
+          ]
+        }
+      },
+      "id": "1ecaf7ad-a040-5d07-ae2b-80b5c3f1d283",
+      "name": "Places: detalle",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Places API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $input.first().json;\nconst body = p.location && p.primaryType ? {\n  includedPrimaryTypes: [p.primaryType], maxResultCount: 6, rankPreference: 'POPULARITY', languageCode: 'es',\n  locationRestriction: { circle: { center: { latitude: p.location.latitude, longitude: p.location.longitude }, radius: 2000 } },\n} : null;\nreturn [{ json: { cercanos: body } }];\n"
+      },
+      "id": "a1786a88-1d47-5852-a232-bfec52c56fb1",
+      "name": "Preparar competencia",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:searchNearby",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.id,places.displayName,places.formattedAddress,places.location,places.rating,places.userRatingCount,places.primaryType,places.primaryTypeDisplayName,places.websiteUri,places.nationalPhoneNumber,places.regularOpeningHours,places.photos,places.businessStatus,places.googleMapsUri,places.reviews"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.cercanos) }}"
+      },
+      "id": "d8639927-008d-5b4d-9672-621ddfc3d9af",
+      "name": "Places: competencia",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Places API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst pedido = $('Validar y buscar').first().json;\nconst snap = (p) => ({\n  placeId: p.id, name: p.displayName?.text ?? '(sin nombre)', address: p.formattedAddress ?? null,\n  rating: p.rating ?? null, reviewCount: p.userRatingCount ?? 0, website: p.websiteUri ?? null,\n  phone: p.nationalPhoneNumber ?? null, hasHours: Boolean(p.regularOpeningHours), photoCount: p.photos?.length ?? 0,\n  businessStatus: p.businessStatus ?? null, mapsUri: p.googleMapsUri ?? null, typeLabel: p.primaryTypeDisplayName?.text ?? null,\n  reviews: (p.reviews ?? []).map((r) => ({ rating: r.rating ?? 0, publishTime: r.publishTime ?? null })),\n});\nconst place = snap($('Places: detalle').first().json);\nconst comps = ($input.first().json?.places ?? []).filter((p) => p.id !== place.placeId).slice(0, 5).map(snap);\n\nconst clamp = (n) => Math.max(0, Math.min(1, n));\nconst fmt = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: 1 });\nconst ratings = comps.map((c) => c.rating).filter((r) => r !== null);\nconst avgRating = ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 100) / 100 : null;\nconst counts = comps.map((c) => c.reviewCount).sort((a, b) => a - b);\nconst medianReviews = counts.length ? (counts.length % 2 ? counts[(counts.length - 1) / 2] : (counts[counts.length / 2 - 1] + counts[counts.length / 2]) / 2) : null;\nconst checks = [];\n{\n  const r = place.rating; let score = 0; let detail = 'Todavía no tiene nota en Google.';\n  if (r !== null) { score = clamp((r - 3.5) / 1.3) * 0.7 + clamp(0.5 + (avgRating === null ? 0 : r - avgRating)) * 0.3;\n    detail = avgRating === null ? `Nota ${fmt(r)}.` : `Nota ${fmt(r)} contra ${fmt(avgRating)} de promedio de tu competencia.`; }\n  checks.push({ id: 'rating', label: 'Nota promedio', weight: 25, score, detail });\n}\n{\n  const n = place.reviewCount; const ref = medianReviews ?? 50;\n  checks.push({ id: 'review_volume', label: 'Cantidad de reseñas', weight: 20, score: ref <= 0 ? (n > 0 ? 1 : 0) : clamp(n / ref),\n    detail: medianReviews === null ? `${n} reseñas.` : `${n} reseñas contra ${fmt(medianReviews)} de la competencia (mediana).` });\n}\n{\n  const ds = place.reviews.map((r) => (r.publishTime ? Date.parse(r.publishTime) : NaN)).filter((d) => !Number.isNaN(d));\n  const days = ds.length ? Math.floor((Date.now() - Math.max(...ds)) / 86400000) : null;\n  checks.push({ id: 'recent_activity', label: 'Reseñas recientes', weight: 15, score: days === null ? 0 : days <= 30 ? 1 : days <= 90 ? 0.5 : 0,\n    detail: days === null ? 'No hay reseñas visibles con fecha.' : `La reseña más reciente que muestra Google tiene ${days} días.` });\n}\n{\n  const neg = place.reviews.filter((r) => r.rating <= 3).length; const total = place.reviews.length;\n  checks.push({ id: 'negative_recent', label: 'Reseñas negativas visibles', weight: 10, score: total === 0 ? 0.5 : clamp(1 - neg / 2),\n    detail: total === 0 ? 'Google no muestra reseñas para analizar.' : `${neg} de las ${total} reseñas que muestra Google tienen 3 estrellas o menos.` });\n}\nchecks.push({ id: 'photos', label: 'Fotos', weight: 10, score: clamp(place.photoCount / 10), detail: place.photoCount >= 10 ? 'Tiene 10 fotos o más.' : `Tiene ${place.photoCount} fotos.` });\nchecks.push({ id: 'hours', label: 'Horarios', weight: 8, score: place.hasHours ? 1 : 0, detail: place.hasHours ? 'Tiene horarios cargados.' : 'No tiene horarios cargados.' });\nchecks.push({ id: 'website', label: 'Sitio web', weight: 6, score: place.website ? 1 : 0, detail: place.website ? 'Tiene sitio web.' : 'No tiene sitio web.' });\nchecks.push({ id: 'phone', label: 'Teléfono', weight: 6, score: place.phone ? 1 : 0, detail: place.phone ? 'Tiene teléfono.' : 'No tiene teléfono.' });\nconst abierto = place.businessStatus === null || place.businessStatus === 'OPERATIONAL';\nchecks.push({ id: 'status', label: 'Estado del negocio', weight: 0, score: abierto ? 1 : 0, detail: abierto ? 'Figura abierto.' : `Google lo muestra como ${place.businessStatus}.` });\nconst raw = checks.reduce((s, c) => s + c.weight * c.score, 0);\nconst puntaje = Math.round(abierto ? raw : Math.min(raw, 20));\n\nconst ACC = {\n  status: ['Revisá el estado del perfil', 'Google muestra el negocio como cerrado. Si sigue abierto, corregilo ya desde tu Perfil de Negocio: es lo primero que ve un cliente.'],\n  rating: ['Subí tu nota', 'Respondé cada reseña negativa en menos de 24 horas, con nombre y una solución concreta, y pedí reseña a los clientes conformes justo después de atenderlos.'],\n  review_volume: ['Conseguí más reseñas', 'Poné un QR con el link de reseña en el mostrador, el ticket y las mesas, y mandalo por WhatsApp después de cada venta. Sin regalos a cambio: Google lo prohíbe.'],\n  recent_activity: ['Mantené reseñas frescas', 'Google y los clientes valoran las reseñas recientes. Proponete un mínimo de 4 por mes pidiéndolas de forma constante, no en tandas.'],\n  negative_recent: ['Atendé las reseñas negativas visibles', 'Respondé en público con empatía y sin discutir, ofrecé seguir por privado, y arreglá el tema de fondo que se repite.'],\n  photos: ['Sumá fotos', 'Subí al menos 10 fotos reales y actuales: fachada para que te encuentren, interior, productos y equipo. Renovalas cada mes.'],\n  hours: ['Cargá los horarios', 'Sin horarios, Google te muestra menos y los clientes no saben si estás abierto. Cargá también los horarios especiales de feriados.'],\n  website: ['Agregá un sitio web', 'Aunque sea una página simple o tu perfil de Instagram o catálogo de WhatsApp: da confianza y suma clics al perfil.'],\n  phone: ['Agregá un teléfono', 'Poné un número que atiendan, idealmente con WhatsApp, para que te contacten desde Maps.'],\n};\nconst orden = { alta: 0, media: 1, baja: 2 };\nconst recs = checks.filter((c) => c.score < 0.9).map((c) => {\n  const lost = c.id === 'status' ? 100 : c.weight * (1 - c.score);\n  let [titulo, accion] = ACC[c.id];\n  if (c.id === 'review_volume' && medianReviews !== null && place.reviewCount < medianReviews)\n    accion = `Te faltan unas ${Math.ceil(medianReviews - place.reviewCount)} reseñas para igualar a tu competencia. ${accion}`;\n  return { prioridad: lost >= 10 ? 'alta' : lost >= 5 ? 'media' : 'baja', titulo, accion };\n}).sort((a, b) => orden[a.prioridad] - orden[b.prioridad]);\n\nconst color = puntaje >= 75 ? '#1a7f37' : puntaje >= 50 ? '#b7791f' : '#c53030';\nconst fila = (c) => `<tr><td style=\"padding:4px 8px\">${esc(c.label)}</td><td style=\"padding:4px 8px\">${Math.round(c.score * 100)}%</td><td style=\"padding:4px 8px\">${esc(c.detail)}</td></tr>`;\nconst comp = (c) => `<tr><td style=\"padding:4px 8px\">${esc(c.name)}</td><td style=\"padding:4px 8px\">${c.rating ?? '-'}</td><td style=\"padding:4px 8px\">${c.reviewCount}</td><td style=\"padding:4px 8px\">${c.photoCount}</td></tr>`;\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:640px\">\n<h2>Auditoría de ${esc(place.name)}</h2>\n<p style=\"color:#555\">${esc(place.address ?? '')}${place.typeLabel ? ' · ' + esc(place.typeLabel) : ''}</p>\n<p style=\"font-size:40px;font-weight:bold;color:${color};margin:8px 0\">${puntaje}/100</p>\n<h3>Qué mejorar primero</h3>\n${recs.length ? '<ol>' + recs.map((r) => `<li><strong>${esc(r.titulo)}</strong> (prioridad ${r.prioridad}): ${esc(r.accion)}</li>`).join('') + '</ol>' : '<p>¡Tu perfil está muy bien! Mantené el ritmo de reseñas y respuestas.</p>'}\n<h3>Detalle</h3>\n<table style=\"border-collapse:collapse;font-size:14px\">${checks.filter((c) => c.weight > 0).map(fila).join('')}</table>\n${comps.length ? `<h3>Tu competencia cercana</h3><table style=\"border-collapse:collapse;font-size:14px\"><tr><th style=\"padding:4px 8px;text-align:left\">Negocio</th><th style=\"padding:4px 8px\">Nota</th><th style=\"padding:4px 8px\">Reseñas</th><th style=\"padding:4px 8px\">Fotos</th></tr>${comps.map(comp).join('')}</table>` : ''}\n<p style=\"margin-top:24px\">¿Querés que te avisemos cada reseña nueva con una respuesta lista para copiar y pegar? Probá Lokigi3 14 días gratis: <a href=\"${esc(cfg.urlAlta)}\">${esc(cfg.urlAlta)}</a></p>\n<p style=\"color:#777;font-size:12px\">Datos públicos de Google Maps al ${hoy()}. Si este no es tu negocio, respondé este email con el link de Google Maps correcto.</p>\n</div>`;\nreturn [{ json: { para: pedido.email, asunto: `Tu perfil de Google Maps: ${puntaje}/100`, html,\n  fila: { fecha: hoy(), email: pedido.email, place_id: place.placeId, puntaje } } }];\n"
+      },
+      "id": "cb9bc7b7-8ea9-5b46-af4c-297f8fb8685e",
+      "name": "Puntaje e informe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d1518a92-81f0-5853-bdf4-d048ae8fcc13",
+      "name": "Mandar informe",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2200,
+        120
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "Lokigi3 envío de emails (SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json.fila }];\n"
+      },
+      "id": "d5025608-1125-58a5-ae9d-c060d8375791",
+      "name": "Fila de la auditoría",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Auditorías"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "3d063e13-473c-52a6-9c88-c922d442197a",
+      "name": "Guardar auditoría",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2420,
+        300
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst p = $('Validar y buscar').first().json;\nreturn [{ json: { para: p.email, asunto: 'No encontramos tu negocio en Google Maps',\n  html: `<p>Buscamos <strong>${esc(p.negocio)}</strong> en ${esc(p.direccion)} y Google Maps no devolvió resultados.</p><p>Respondé este email con el link de tu perfil de Google Maps y te mandamos la auditoría.</p>` } }];\n"
+      },
+      "id": "cdd66996-f9cc-5fe8-bf02-691f87bb45d2",
+      "name": "Armar 'no lo encontré'",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ce205e15-d441-5329-be65-10ce298b0e93",
+      "name": "Mandar 'no lo encontré'",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        420
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "Lokigi3 envío de emails (SMTP)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Formulario de auditoría": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Leer auditorías",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer auditorías": {
+      "main": [
+        [
+          {
+            "node": "Validar y buscar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar y buscar": {
+      "main": [
+        [
+          {
+            "node": "Places: buscar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Places: buscar": {
+      "main": [
+        [
+          {
+            "node": "¿Lo encontré?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Lo encontré?": {
+      "main": [
+        [
+          {
+            "node": "Places: detalle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Armar 'no lo encontré'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar 'no lo encontré'": {
+      "main": [
+        [
+          {
+            "node": "Mandar 'no lo encontré'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Places: detalle": {
+      "main": [
+        [
+          {
+            "node": "Preparar competencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar competencia": {
+      "main": [
+        [
+          {
+            "node": "Places: competencia",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Places: competencia": {
+      "main": [
+        [
+          {
+            "node": "Puntaje e informe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puntaje e informe": {
+      "main": [
+        [
+          {
+            "node": "Mandar informe",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fila de la auditoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila de la auditoría": {
+      "main": [
+        [
+          {
+            "node": "Guardar auditoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

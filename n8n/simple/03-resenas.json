@@ -1,0 +1,701 @@
+{
+  "name": "Lokigi3 · 03 Reseñas: aviso de Google → respuesta sugerida",
+  "nodes": [
+    {
+      "parameters": {
+        "mailbox": "INBOX",
+        "postProcessAction": "read",
+        "format": "resolved",
+        "downloadAttachments": false,
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\"]"
+        }
+      },
+      "id": "4839c389-9e5b-5c6f-b5b0-75b31563808d",
+      "name": "Email nuevo",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "imap": {
+          "id": "",
+          "name": "Lokigi3 casilla de reseñas (IMAP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8273351b-a5b7-5adb-b4ff-4adb535e8aaf",
+              "name": "sheetId",
+              "value": "1mb1p1yK0ZkCcdNJE8Q_ZryT3FZGmpSGFqv07uqyT3Rc",
+              "type": "string"
+            },
+            {
+              "id": "cf059949-5ede-5dbb-a901-bbabbd280904",
+              "name": "bandejaResenas",
+              "value": "PEGAR_GMAIL_DE_LOKIGI3@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "2f0059af-938d-5039-8d1c-21fdb3b70ebc",
+              "name": "remitente",
+              "value": "Lokigi3 <hola@dmglobal.tech>",
+              "type": "string"
+            },
+            {
+              "id": "e21fdfec-ef5f-5412-bd36-0e582cff9c25",
+              "name": "botUsuario",
+              "value": "PEGAR_USUARIO_DEL_BOT_SIN_ARROBA",
+              "type": "string"
+            },
+            {
+              "id": "118e9b1d-2a26-58b1-9058-ca6d0018e0e5",
+              "name": "adminChatId",
+              "value": "PEGAR_TU_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "0af43ab8-5b4e-5d59-8755-5491a544bbd8",
+              "name": "geminiModelo",
+              "value": "gemini-3.5-flash-lite",
+              "type": "string"
+            },
+            {
+              "id": "a5341559-0bc6-5eae-918e-9084d72d7ce1",
+              "name": "region",
+              "value": "AR",
+              "type": "string"
+            },
+            {
+              "id": "c2adff93-1412-5148-bf58-fe4f098006c9",
+              "name": "diasPrueba",
+              "value": "14",
+              "type": "string"
+            },
+            {
+              "id": "b079d568-bcd9-5b4f-a138-3a4b67ec07ee",
+              "name": "urlAlta",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-alta",
+              "type": "string"
+            },
+            {
+              "id": "fefbceec-96a0-55b1-9835-90d52684f46c",
+              "name": "urlAuditoria",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-auditoria",
+              "type": "string"
+            },
+            {
+              "id": "cd787cc5-4350-566f-ba3a-903ae4bc86d1",
+              "name": "linkPagoEsencial",
+              "value": "PEGAR_LINK_MP_ESENCIAL",
+              "type": "string"
+            },
+            {
+              "id": "f5872185-4a18-50e1-b646-d07d8881fa45",
+              "name": "linkPagoPro",
+              "value": "PEGAR_LINK_MP_PRO",
+              "type": "string"
+            },
+            {
+              "id": "8845379c-832b-5b19-9e95-00e5d6bfa701",
+              "name": "linkPagoAgencia",
+              "value": "PEGAR_LINK_MP_AGENCIA",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "ed949006-27e1-5652-aaae-81f61e92f7ff",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clientes"
+        },
+        "options": {}
+      },
+      "id": "91ac7b0c-a4d2-5ceb-8219-e6ceeeee76f0",
+      "name": "Leer clientes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst bandeja = String(cfg.bandejaResenas).toLowerCase().trim();\nconst clientes = $('Leer clientes').all().map((i) => i.json).filter((c) => c.id && c.email);\nconst EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}/gi;\nconst PHONE = /\\+?\\d[\\d\\s().-]{6,}\\d/g;\nconst URL_RE = /\\bhttps?:\\/\\/\\S+/gi;\nconst escRe = (s) => s.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\\\$&');\n\n// Sin datos personales para Gemini (tier gratis): ni emails, ni teléfonos, ni links, ni el nombre del autor.\nconst redactar = (t, nombres) => {\n  let s = String(t).replace(URL_RE, '[link]').replace(EMAIL, '[email]').replace(PHONE, '[teléfono]');\n  for (const n of nombres) if (n && n.length >= 2) s = s.replace(new RegExp(escRe(n), 'gi'), '[cliente]');\n  return s;\n};\n// Nombre de quien dejó la reseña, desde el asunto del aviso de Google.\nconst autorDelAsunto = (asunto) => {\n  const m = /^(?:re:\\s*|fwd?:\\s*|rv:\\s*)*(.+?)\\s+(?:dejó|ha dejado|escribió|publicó|left|wrote|deixou|escreveu)\\s+(?:una|un|a|uma)\\s+(?:nueva\\s+|new\\s+|nova\\s+)?(?:reseña|opinión|review|avaliação)/i.exec(asunto.trim());\n  const n = m?.[1]?.trim();\n  return n && n.length <= 100 ? n : null;\n};\n\nconst salida = [];\n$('Email nuevo').all().forEach((it, idx) => {\n  const e = it.json;\n  const de = String(e.from?.value?.[0]?.address ?? e.from?.text ?? e.from ?? '').toLowerCase();\n  const asunto = String(e.subject ?? '');\n  const texto = String(e.text || String(e.html ?? '').replace(/<style[\\s\\S]*?<\\/style>/gi, ' ').replace(/<[^>]+>/g, ' ')).replace(/[ \\t]+/g, ' ');\n  const pool = [JSON.stringify(e.to ?? ''), JSON.stringify(e.cc ?? ''), JSON.stringify(e.headerLines ?? e.headers ?? ''), de, asunto, texto.slice(0, 5000)].join(' ').toLowerCase();\n  const vistos = new Set(pool.match(EMAIL) ?? []);\n  vistos.delete(bandeja);\n  const candidatos = clientes.filter((c) => vistos.has(String(c.email).toLowerCase().trim()));\n  const messageId = String(e.messageId ?? e.headers?.['message-id'] ?? '');\n\n  // 1) Gmail pide confirmar el reenvío: le pasamos el código al dueño que lo pidió.\n  if (de.includes('forwarding-noreply@google.com')) {\n    const c = candidatos[0];\n    const codigo = /#?\\b(\\d{6,12})\\b/.exec(asunto)?.[1] ?? /\\b(\\d{6,12})\\b/.exec(texto)?.[1] ?? null;\n    const link = /https:\\/\\/mail(?:-settings)?\\.google\\.com\\/mail\\/[^\\s<>\"')\\]]+/.exec(texto)?.[0] ?? null;\n    if (!c || (!codigo && !link)) {\n      salida.push({ json: { tipo: 'desconocido', motivo: 'Pedido de reenvío de Gmail de alguien que no está en Clientes', asunto }, pairedItem: 0 });\n      return;\n    }\n    const lineas = [\n      'Gmail pide confirmar que querés reenviar tus avisos de reseñas a Lokigi3.',\n      codigo ? `Código de confirmación: <b>${esc(codigo)}</b>` : null,\n      link ? `O confirmá con este enlace de Google: <a href=\"${esc(link)}\">${esc(link)}</a>` : null,\n      'Si no fuiste vos, ignorá este email.',\n    ].filter(Boolean);\n    salida.push({ json: { tipo: 'reenvio', para: c.email, asunto: 'Confirmá el reenvío de tus reseñas a Lokigi3', html: lineas.map((l) => `<p>${l}</p>`).join('') }, pairedItem: 0 });\n    return;\n  }\n\n  // 2) Aviso de reseña: tiene que venir de Google (reenvío automático) o del propio dueño (reenvío a mano).\n  const hay = `${de} ${asunto} ${texto.slice(0, 3000)}`.toLowerCase();\n  const pareceResena = hay.includes('google') && /(rese[ñn]a|review|opini[oó]n|avalia[cç][aã]o|estrellas|stars)/.test(hay);\n  const deConfianza = de.endsWith('@google.com') || candidatos.some((c) => String(c.email).toLowerCase().trim() === de);\n  if (!pareceResena) return; // otros avisos de Google (vistas, fotos, etc.): se ignoran\n  if (!deConfianza || candidatos.length === 0) {\n    salida.push({ json: { tipo: 'desconocido', motivo: candidatos.length ? 'Remitente no confiable' : 'No encontré el cliente (¿email distinto al de la planilla?)', asunto, de }, pairedItem: 0 });\n    return;\n  }\n  const activos = candidatos.filter((c) => ['prueba', 'activo'].includes(norm(c.estado)));\n  if (activos.length === 0) return; // cliente vencido o dado de baja: no se procesa\n\n  const autor = autorDelAsunto(asunto);\n  const negocios = activos.map((c) => c.negocio);\n  salida.push({ json: {\n    tipo: 'resena', messageId, autor, clienteIds: activos.map((c) => c.id),\n    geminiBody: {\n      contents: [{ role: 'user', parts: [{ text: [\n        'Este email es un aviso de Google sobre un Perfil de Negocio, reenviado por su dueño.',\n        'Decidí si avisa de una reseña NUEVA que dejó un cliente (no cuentan: respuestas del dueño, estadísticas, fotos, preguntas ni otros avisos).',\n        'Si lo es, devolvé el nombre del negocio reseñado, las estrellas (1 a 5) y el texto de la reseña tal cual (null si solo puso estrellas).',\n        `Negocios posibles: ${negocios.join(' | ')}`,\n        '',\n        `Asunto: ${redactar(asunto, [autor])}`,\n        redactar(texto.slice(0, 6000), [autor]),\n      ].join('\\n') }] }],\n      generationConfig: { responseMimeType: 'application/json', temperature: 0, responseSchema: {\n        type: 'OBJECT', required: ['isNewReview', 'businessName', 'stars', 'text'],\n        properties: { isNewReview: { type: 'BOOLEAN' }, businessName: { type: 'STRING', nullable: true }, stars: { type: 'INTEGER', nullable: true }, text: { type: 'STRING', nullable: true } } } },\n    },\n  }, pairedItem: 0 });\n});\nreturn salida;\n"
+      },
+      "id": "87ddfb17-cab0-5722-8cd6-c9d90b31cc9d",
+      "name": "Clasificar email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "584cdc52-e1c7-5913-b29c-0fecd7be1400",
+              "leftValue": "={{ $json.tipo === 'reenvio' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "40a6b90f-9b6c-5526-9afc-69bdfc6fb961",
+      "name": "¿Es pedido de reenvío?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4a0095fb-744b-5006-9d34-d8b68f92fa25",
+      "name": "Mandar código al dueño",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1100,
+        140
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "Lokigi3 envío de emails (SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "06494fa7-6971-556d-aabe-691f74ae7814",
+              "leftValue": "={{ $json.tipo === 'resena' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "857a72ec-f6df-5d70-8b11-ca3920a80908",
+      "name": "¿Es reseña?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.adminChatId }}",
+        "text": "=Lokigi3: llegó un email a la casilla de reseñas que no pude procesar.\nMotivo: {{ $json.motivo }}\nAsunto: {{ $json.asunto }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "7c9a2a1b-3355-576d-abdd-eece5ebcd23e",
+      "name": "Avisar a Marcelo (sin cliente)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1320,
+        600
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Lokigi3 bot de Telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Config').first().json.geminiModelo }}:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.geminiBody) }}"
+      },
+      "id": "c39ce52e-2f60-5a82-afcb-2add1ac08b7c",
+      "name": "Gemini: leer aviso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Gemini API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst clientes = $('Leer clientes').all().map((i) => i.json);\nconst EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\\.[a-z]{2,}/gi;\nconst PHONE = /\\+?\\d[\\d\\s().-]{6,}\\d/g;\nconst URL_RE = /\\bhttps?:\\/\\/\\S+/gi;\nconst parse = (r) => { try { return JSON.parse((r?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('')); } catch { return null; } };\nconst salida = [];\n$input.all().forEach((it, i) => {\n  const prev = $('Clasificar email').itemMatching(i).json;\n  const x = parse(it.json);\n  if (!x || !x.isNewReview) return;\n  const posibles = clientes.filter((c) => prev.clienteIds.includes(c.id));\n  const elegido = posibles.find((c) => x.businessName && (norm(x.businessName).includes(norm(c.negocio)) || norm(c.negocio).includes(norm(x.businessName)))) ?? posibles[0];\n  if (!elegido) return;\n  const estrellas = Math.min(5, Math.max(1, Number(x.stars) || 5));\n  const resena = (x.text ?? '').trim();\n  // Los datos de contacto del negocio que estén en su tono viajan como [DATO1] y se restauran después.\n  const datos = [];\n  const tono = String(elegido.tono || 'Cercano y cálido, sin exagerar.').replace(new RegExp(`${URL_RE.source}|${EMAIL.source}|${PHONE.source}`, 'gi'), (m) => { datos.push(m); return `[DATO${datos.length}]`; });\n  salida.push({ json: {\n    cliente: elegido, estrellas, resena, autor: prev.autor, messageId: prev.messageId, datos,\n    geminiBody: {\n      contents: [{ role: 'user', parts: [{ text: [\n        `Sos quien responde las reseñas de Google de \"${elegido.negocio}\". Escribí la respuesta pública del negocio.`,\n        'Reglas: en el idioma de la reseña; sin inventar datos (horarios, promociones, nombres de empleados);',\n        'si es negativa, reconocé el problema sin discutir e invitá a seguir la conversación en privado;',\n        'si es positiva, agradecé mencionando algo concreto de la reseña; máximo 4 oraciones; sin hashtags ni emojis.',\n        'No uses el nombre de quien escribió la reseña. Si las indicaciones traen marcas como [DATO1], copialas tal cual.',\n        `Indicaciones del negocio: ${tono}`,\n        '',\n        `Reseña de un cliente (${estrellas} de 5 estrellas):`,\n        resena || '(sin texto, solo estrellas)',\n      ].join('\\n') }] }],\n      generationConfig: { responseMimeType: 'application/json', temperature: 0.4, responseSchema: { type: 'OBJECT', properties: { reply: { type: 'STRING' } }, required: ['reply'] } },\n    },\n  }, pairedItem: i });\n});\nreturn salida;\n"
+      },
+      "id": "c88d3cf0-a8eb-55e2-86da-1ad4412a4f6e",
+      "name": "Pedir respuesta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Config').first().json.geminiModelo }}:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.geminiBody) }}"
+      },
+      "id": "e3f0f0f2-0397-5dd7-93e5-e537a8ab1b89",
+      "name": "Gemini: escribir respuesta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Gemini API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst parse = (r) => { try { return JSON.parse((r?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('')); } catch { return null; } };\nreturn $input.all().map((it, i) => {\n  const p = $('Pedir respuesta').itemMatching(i).json;\n  const c = p.cliente;\n  let respuesta = String(parse(it.json)?.reply ?? '').trim().replace(/\\[DATO(\\d+)\\]/g, (m, n) => p.datos[Number(n) - 1] ?? m).slice(0, 2000);\n  if (!respuesta) respuesta = '(No pude escribir la respuesta esta vez. Respondé directo desde Google.)';\n  const url = c.place_id ? `https://search.google.com/local/reviews?placeid=${encodeURIComponent(c.place_id)}` : 'https://business.google.com/reviews';\n  const est = '★'.repeat(p.estrellas) + '☆'.repeat(5 - p.estrellas);\n  const titulo = `${c.negocio}: nueva reseña ${est}${p.autor ? ' de ' + p.autor : ''}`;\n  const cuerpo = (p.resena || '(sin texto, solo estrellas)').slice(0, 2500);\n  const porTelegram = String(c.telegram_chat_id ?? '').trim() !== '';\n  return { json: {\n    porTelegram, chatId: String(c.telegram_chat_id ?? '').trim(), url,\n    telegram: `<b>${esc(titulo)}</b>\\n\\n<i>${esc(cuerpo)}</i>\\n\\nRespuesta sugerida (tocá el bloque para copiarla):\\n<pre>${esc(respuesta)}</pre>`,\n    para: c.email, asunto: titulo,\n    html: `<p><strong>${esc(titulo)}</strong></p><blockquote>${esc(cuerpo)}</blockquote><p>Respuesta sugerida (copiala y pegala en Google):</p><blockquote>${esc(respuesta)}</blockquote><p><a href=\"${esc(url)}\">Responder en Google</a></p>`,\n    fila: { fecha: hoy(), cliente_id: c.id, negocio: c.negocio, estrellas: p.estrellas, resena: cuerpo, respuesta, enviado_por: porTelegram ? 'telegram' : 'email', message_id: p.messageId },\n  }, pairedItem: i };\n});\n"
+      },
+      "id": "7e0fbc03-0692-5869-a676-4eb610f3ef10",
+      "name": "Armar aviso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "12ad70c4-ca29-5853-9b8d-ce566a90566d",
+              "leftValue": "={{ $json.porTelegram }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "96897e21-0ddf-52cf-91ce-9e6bd7bff870",
+      "name": "¿Tiene Telegram?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chatId }}",
+        "text": "={{ $json.telegram }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        },
+        "replyMarkup": "inlineKeyboard",
+        "inlineKeyboard": {
+          "rows": [
+            {
+              "row": {
+                "buttons": [
+                  {
+                    "text": "Responder en Google",
+                    "additionalFields": {
+                      "url": "={{ $json.url }}"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "id": "96583eb5-d7dd-57a0-af76-d30cd40c0d12",
+      "name": "Mandar por Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        2420,
+        220
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Lokigi3 bot de Telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "a48e8116-1fc8-5008-94c7-70caca8e4fc4",
+      "name": "Mandar por email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2420,
+        420
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "Lokigi3 envío de emails (SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().map((it, i) => ({ json: it.json.fila, pairedItem: i }));\n"
+      },
+      "id": "e72dab19-fd31-5d08-8302-7e73bb2ebc26",
+      "name": "Fila de la reseña",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Reseñas"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "b8a2bc87-7b5f-5ff3-8d40-7f95b87a365e",
+      "name": "Guardar reseña",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2420,
+        600
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Email nuevo": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Leer clientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer clientes": {
+      "main": [
+        [
+          {
+            "node": "Clasificar email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clasificar email": {
+      "main": [
+        [
+          {
+            "node": "¿Es pedido de reenvío?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es pedido de reenvío?": {
+      "main": [
+        [
+          {
+            "node": "Mandar código al dueño",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "¿Es reseña?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es reseña?": {
+      "main": [
+        [
+          {
+            "node": "Gemini: leer aviso",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar a Marcelo (sin cliente)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: leer aviso": {
+      "main": [
+        [
+          {
+            "node": "Pedir respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir respuesta": {
+      "main": [
+        [
+          {
+            "node": "Gemini: escribir respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: escribir respuesta": {
+      "main": [
+        [
+          {
+            "node": "Armar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar aviso": {
+      "main": [
+        [
+          {
+            "node": "¿Tiene Telegram?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fila de la reseña",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Tiene Telegram?": {
+      "main": [
+        [
+          {
+            "node": "Mandar por Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mandar por email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila de la reseña": {
+      "main": [
+        [
+          {
+            "node": "Guardar reseña",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

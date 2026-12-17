@@ -1,0 +1,380 @@
+{
+  "name": "Lokigi3 · 02 Bot de Telegram (vincular cliente)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "d9ad74e6-21ce-5a88-be87-585cad03b4bb",
+      "name": "Mensaje al bot",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Lokigi3 bot de Telegram"
+        }
+      },
+      "webhookId": "79467d2e-0423-5c32-976a-f5d9bc78460d"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "21f6e88a-646b-559e-b4b1-0d2cc13c3eec",
+              "name": "sheetId",
+              "value": "1mb1p1yK0ZkCcdNJE8Q_ZryT3FZGmpSGFqv07uqyT3Rc",
+              "type": "string"
+            },
+            {
+              "id": "0544071e-bfbd-54a0-b67d-437b3b5a76d0",
+              "name": "bandejaResenas",
+              "value": "PEGAR_GMAIL_DE_LOKIGI3@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "87b024f7-4bd0-5052-92d1-257149d5b390",
+              "name": "remitente",
+              "value": "Lokigi3 <hola@dmglobal.tech>",
+              "type": "string"
+            },
+            {
+              "id": "c2f6f0fa-bcb8-50fa-b1e6-714ed1b5ea33",
+              "name": "botUsuario",
+              "value": "PEGAR_USUARIO_DEL_BOT_SIN_ARROBA",
+              "type": "string"
+            },
+            {
+              "id": "691a51d8-5d09-5e21-8701-9a90b9f6c5e9",
+              "name": "adminChatId",
+              "value": "PEGAR_TU_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "549dad99-83bb-5956-981b-5b27e6d6eeb4",
+              "name": "geminiModelo",
+              "value": "gemini-3.5-flash-lite",
+              "type": "string"
+            },
+            {
+              "id": "7ab7dfdb-ab26-594a-82c9-934a2d0ba19c",
+              "name": "region",
+              "value": "AR",
+              "type": "string"
+            },
+            {
+              "id": "6f6c06cf-bb40-5652-ba33-7cb3a5906d23",
+              "name": "diasPrueba",
+              "value": "14",
+              "type": "string"
+            },
+            {
+              "id": "c6135252-b652-5f03-a914-edcd5a61e359",
+              "name": "urlAlta",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-alta",
+              "type": "string"
+            },
+            {
+              "id": "0a0f4dce-e874-528e-b9c8-85b75d5ed573",
+              "name": "urlAuditoria",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-auditoria",
+              "type": "string"
+            },
+            {
+              "id": "57841ee0-dc0d-5d75-9ec2-694a472638f5",
+              "name": "linkPagoEsencial",
+              "value": "PEGAR_LINK_MP_ESENCIAL",
+              "type": "string"
+            },
+            {
+              "id": "183fbd3c-b14c-5a98-82dc-3389492f2072",
+              "name": "linkPagoPro",
+              "value": "PEGAR_LINK_MP_PRO",
+              "type": "string"
+            },
+            {
+              "id": "20f038d1-5da8-5ed5-8104-8b250ee1dee1",
+              "name": "linkPagoAgencia",
+              "value": "PEGAR_LINK_MP_AGENCIA",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "fd659298-0d7a-50a9-9d0e-a0f0559b5679",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clientes"
+        },
+        "options": {}
+      },
+      "id": "82205902-2321-51d9-9c69-6b86779e30c3",
+      "name": "Leer clientes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst m = $('Mensaje al bot').first().json.message ?? {};\nconst chatId = String(m.chat?.id ?? '');\nconst texto = String(m.text ?? '').trim();\nconst clientes = $('Leer clientes').all().map((i) => i.json).filter((c) => c.id);\nlet vincular = null;\nlet respuesta;\nconst start = /^\\/start(?:@\\w+)?\\s+([A-Z0-9]{6,12})$/i.exec(texto);\nif (/^\\/id\\b/i.test(texto)) {\n  respuesta = `Tu chat id es <code>${esc(chatId)}</code>`;\n} else if (start) {\n  const c = clientes.find((x) => String(x.codigo_telegram).toUpperCase() === start[1].toUpperCase());\n  if (c) {\n    vincular = { id: c.id, telegram_chat_id: chatId };\n    respuesta = `¡Listo! Desde ahora te mando acá las reseñas nuevas de <b>${esc(c.negocio)}</b> con la respuesta sugerida, lista para copiar y pegar en Google.`;\n  } else {\n    respuesta = 'No encontré ese código. Usá el link del email de bienvenida de Lokigi3 o respondé ese email y te ayudamos.';\n  }\n} else {\n  const c = clientes.find((x) => String(x.telegram_chat_id) === chatId);\n  respuesta = c\n    ? `Estás conectado a <b>${esc(c.negocio)}</b>. Cuando llegue una reseña nueva te la mando acá. Para dudas, respondé el email de bienvenida.`\n    : 'Hola, soy el bot de Lokigi3. Para conectarte, usá el link del email de bienvenida.';\n}\nreturn [{ json: { chatId, respuesta, vincular } }];\n"
+      },
+      "id": "304f86fe-5b33-5989-873b-6187ad09bc74",
+      "name": "Interpretar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "a3311ba2-aaab-5582-9e96-07f8799afbf8",
+              "leftValue": "={{ !!$json.vincular }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "65213cea-acc2-50c2-bf52-4a9b24f32424",
+      "name": "¿Vincular?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Interpretar').first().json.vincular }];\n"
+      },
+      "id": "45c60dc5-c78f-5c33-a114-5d1763b2a06d",
+      "name": "Datos a guardar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clientes"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "0f3602d4-c946-5283-b47e-f6639ae96b28",
+      "name": "Guardar chat id",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        200
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Interpretar').first().json.chatId }}",
+        "text": "={{ $('Interpretar').first().json.respuesta }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "6d74538d-40e9-532e-8e91-dc6e49706d20",
+      "name": "Responder",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        320
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Lokigi3 bot de Telegram"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Mensaje al bot": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Leer clientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer clientes": {
+      "main": [
+        [
+          {
+            "node": "Interpretar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Interpretar": {
+      "main": [
+        [
+          {
+            "node": "¿Vincular?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Vincular?": {
+      "main": [
+        [
+          {
+            "node": "Datos a guardar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos a guardar": {
+      "main": [
+        [
+          {
+            "node": "Guardar chat id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar chat id": {
+      "main": [
+        [
+          {
+            "node": "Responder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

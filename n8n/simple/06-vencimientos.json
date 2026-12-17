@@ -1,0 +1,321 @@
+{
+  "name": "Lokigi3 · 06 Vencimientos de la prueba (diario)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "70311aa8-e177-561a-a974-3d2d381f7acb",
+      "name": "Todos los días 9:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8b82ffe5-1a08-5943-8388-697ae3f2c510",
+              "name": "sheetId",
+              "value": "1mb1p1yK0ZkCcdNJE8Q_ZryT3FZGmpSGFqv07uqyT3Rc",
+              "type": "string"
+            },
+            {
+              "id": "2e26538d-9cc8-5f9e-9c60-26fb7c06fbc5",
+              "name": "bandejaResenas",
+              "value": "PEGAR_GMAIL_DE_LOKIGI3@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "5cef2534-5102-5525-8569-b48e08ac2c17",
+              "name": "remitente",
+              "value": "Lokigi3 <hola@dmglobal.tech>",
+              "type": "string"
+            },
+            {
+              "id": "865f7c7a-a80b-5c95-bbae-30ab6944e9da",
+              "name": "botUsuario",
+              "value": "PEGAR_USUARIO_DEL_BOT_SIN_ARROBA",
+              "type": "string"
+            },
+            {
+              "id": "35462860-6b7d-5987-a5a0-ab3908874b92",
+              "name": "adminChatId",
+              "value": "PEGAR_TU_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "2e9e0224-617f-5247-89ff-ebf40a6a342c",
+              "name": "geminiModelo",
+              "value": "gemini-3.5-flash-lite",
+              "type": "string"
+            },
+            {
+              "id": "243efb29-e4ea-5ac7-a17b-05248f151f38",
+              "name": "region",
+              "value": "AR",
+              "type": "string"
+            },
+            {
+              "id": "efcfad7a-5c9a-518c-907d-4c35cfcef6cb",
+              "name": "diasPrueba",
+              "value": "14",
+              "type": "string"
+            },
+            {
+              "id": "21ebce9d-2dfc-5fef-bd2c-d62afe1c6b2b",
+              "name": "urlAlta",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-alta",
+              "type": "string"
+            },
+            {
+              "id": "7f30b348-46b0-5dc2-b6a2-f380fc6580b1",
+              "name": "urlAuditoria",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-auditoria",
+              "type": "string"
+            },
+            {
+              "id": "458a4bf3-26eb-590b-a144-4ff0e5853500",
+              "name": "linkPagoEsencial",
+              "value": "PEGAR_LINK_MP_ESENCIAL",
+              "type": "string"
+            },
+            {
+              "id": "16905d5a-6b73-5e48-803c-e2803e8c1f0f",
+              "name": "linkPagoPro",
+              "value": "PEGAR_LINK_MP_PRO",
+              "type": "string"
+            },
+            {
+              "id": "17f23855-fe9e-5755-b9b1-fc55b9d07eb4",
+              "name": "linkPagoAgencia",
+              "value": "PEGAR_LINK_MP_AGENCIA",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "c4b2d0a5-6bb8-5c52-a1dc-f315ce2201ee",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clientes"
+        },
+        "options": {}
+      },
+      "id": "0cca8c31-6508-5816-98f8-71e9b9868648",
+      "name": "Leer clientes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst h = hoy();\nconst salida = [];\nfor (const it of $('Leer clientes').all()) {\n  const c = it.json;\n  if (!c.id || norm(c.estado) !== 'prueba' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(c.vence))) continue;\n  const pago = linkPago(cfg, c.plan);\n  if (c.vence === sumarDias(h, 3)) {\n    salida.push({ json: { id: c.id, cambiaEstado: false, para: c.email, asunto: 'Tu prueba de Lokigi3 termina en 3 días',\n      html: `<p>Hola ${esc(c.nombre)}, tu prueba gratis de Lokigi3 para <strong>${esc(c.negocio)}</strong> termina el ${esc(c.vence)}.</p><p>Para seguir recibiendo tus reseñas con la respuesta lista, suscribite acá: <a href=\"${esc(pago)}\">${esc(pago)}</a></p>` } });\n  } else if (c.vence < h) {\n    salida.push({ json: { id: c.id, cambiaEstado: true, para: c.email, asunto: 'Terminó tu prueba de Lokigi3',\n      html: `<p>Hola ${esc(c.nombre)}, terminó la prueba gratis de Lokigi3 para <strong>${esc(c.negocio)}</strong> y pausamos los avisos.</p><p>Si te sirvió, reactivalo en un minuto: <a href=\"${esc(pago)}\">${esc(pago)}</a></p>` } });\n  }\n}\nreturn salida;\n"
+      },
+      "id": "2f3f3159-ddc9-5b8b-bdf4-cf074ae11742",
+      "name": "Revisar pruebas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ffdb4d39-9cd9-5e0a-993e-936531105e90",
+      "name": "Mandar aviso",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        200
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "Lokigi3 envío de emails (SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return $('Revisar pruebas').all().filter((i) => i.json.cambiaEstado).map((i) => ({ json: { id: i.json.id, estado: 'vencido' } }));\n"
+      },
+      "id": "855bdcb8-79be-5793-bc89-09290c09c23b",
+      "name": "Solo los vencidos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clientes"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "ba20023a-9b5e-52a3-a64d-4dbe85ebef85",
+      "name": "Marcar vencido",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        420
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todos los días 9:00": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Leer clientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer clientes": {
+      "main": [
+        [
+          {
+            "node": "Revisar pruebas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Revisar pruebas": {
+      "main": [
+        [
+          {
+            "node": "Mandar aviso",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Solo los vencidos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Solo los vencidos": {
+      "main": [
+        [
+          {
+            "node": "Marcar vencido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
