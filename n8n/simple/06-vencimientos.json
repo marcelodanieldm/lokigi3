@@ -102,6 +102,36 @@
               "name": "linkPagoAgencia",
               "value": "PEGAR_LINK_MP_AGENCIA",
               "type": "string"
+            },
+            {
+              "id": "05b86509-a745-521b-ba37-72ca12d3377f",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "cf9ea6d0-36fb-54b2-8297-acb8c2a715b8",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "e73d5d85-24ca-5b65-8b70-d00681f0a88e",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "8f76b9a6-3077-536c-aa73-74a7b5256bf1",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "585307bb-4165-57e6-ba61-8d6e7e88f2a5",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
             }
           ]
         },
@@ -152,7 +182,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst h = hoy();\nconst salida = [];\nfor (const it of $('Leer clientes').all()) {\n  const c = it.json;\n  if (!c.id || norm(c.estado) !== 'prueba' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(c.vence))) continue;\n  const pago = linkPago(cfg, c.plan);\n  if (c.vence === sumarDias(h, 3)) {\n    salida.push({ json: { id: c.id, cambiaEstado: false, para: c.email, asunto: 'Tu prueba de Lokigi3 termina en 3 días',\n      html: `<p>Hola ${esc(c.nombre)}, tu prueba gratis de Lokigi3 para <strong>${esc(c.negocio)}</strong> termina el ${esc(c.vence)}.</p><p>Para seguir recibiendo tus reseñas con la respuesta lista, suscribite acá: <a href=\"${esc(pago)}\">${esc(pago)}</a></p>` } });\n  } else if (c.vence < h) {\n    salida.push({ json: { id: c.id, cambiaEstado: true, para: c.email, asunto: 'Terminó tu prueba de Lokigi3',\n      html: `<p>Hola ${esc(c.nombre)}, terminó la prueba gratis de Lokigi3 para <strong>${esc(c.negocio)}</strong> y pausamos los avisos.</p><p>Si te sirvió, reactivalo en un minuto: <a href=\"${esc(pago)}\">${esc(pago)}</a></p>` } });\n  }\n}\nreturn salida;\n"
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst h = hoy();\nconst salida = [];\nfor (const it of $('Leer clientes').all()) {\n  const c = it.json;\n  if (!c.id || norm(c.estado) !== 'prueba' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(String(c.vence))) continue;\n  const pago = linkPago(cfg, c.plan);\n  if (c.vence === sumarDias(h, 3)) {\n    salida.push({ json: { id: c.id, cambiaEstado: false, para: c.email, asunto: 'Tu prueba de Lokigi3 termina en 3 días',\n      html: `<p>Hola ${esc(c.nombre)}, tu prueba gratis de Lokigi3 para <strong>${esc(c.negocio)}</strong> termina el ${esc(c.vence)}.</p><p>Para seguir recibiendo tus reseñas con la respuesta lista, suscribite acá: <a href=\"${esc(pago)}\">${esc(pago)}</a></p>` } });\n  } else if (c.vence < h) {\n    salida.push({ json: { id: c.id, cambiaEstado: true, para: c.email, asunto: 'Terminó tu prueba de Lokigi3',\n      html: `<p>Hola ${esc(c.nombre)}, terminó la prueba gratis de Lokigi3 para <strong>${esc(c.negocio)}</strong> y pausamos los avisos.</p><p>Si te sirvió, reactivalo en un minuto: <a href=\"${esc(pago)}\">${esc(pago)}</a></p>` } });\n  }\n}\nreturn salida;\n"
       },
       "id": "2f3f3159-ddc9-5b8b-bdf4-cf074ae11742",
       "name": "Revisar pruebas",

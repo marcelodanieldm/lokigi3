@@ -176,6 +176,36 @@
               "name": "linkPagoAgencia",
               "value": "PEGAR_LINK_MP_AGENCIA",
               "type": "string"
+            },
+            {
+              "id": "190ba486-0c9b-5b98-b29d-81bcb461ad95",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "2c50c211-9b99-5f3f-902d-82917c719a23",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "bc860510-5fea-5119-b23c-1f79b1a4ab13",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "d540a12a-da15-5f91-a677-d321ee73cc9c",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "0b0f8910-6649-51ae-bb5b-c6abc5b8ddd0",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
             }
           ]
         },
@@ -193,7 +223,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst f = $('Formulario de alta').first().json;\nconst cfg = $('Config').first().json;\nconst al = (n) => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');\nconst tono = [f['Tono de las respuestas'], f['Indicaciones extra (opcional)']].filter((s) => s && String(s).trim()).join('. ');\nconst fila = {\n  id: 'C' + Date.now().toString(36).toUpperCase(),\n  fecha_alta: hoy(),\n  nombre: String(f['Tu nombre'] ?? '').trim(),\n  negocio: String(f['Nombre del negocio'] ?? '').trim(),\n  direccion: String(f['Dirección o ciudad'] ?? '').trim(),\n  maps_url: String(f['Link de Google Maps (opcional)'] ?? '').trim(),\n  place_id: '',\n  email: String(f['Email donde recibís los avisos de Google'] ?? '').trim().toLowerCase(),\n  telegram_chat_id: '',\n  codigo_telegram: al(8),\n  tono,\n  plan: String(f['Plan'] ?? 'Esencial').split(' ')[0],\n  estado: 'prueba',\n  vence: sumarDias(hoy(), Number(cfg.diasPrueba) || 14),\n  mp_preapproval_id: '',\n  notas: '',\n};\nreturn [{ json: { fila, busqueda: { textQuery: `${fila.negocio}, ${fila.direccion}`, languageCode: 'es', regionCode: cfg.region, pageSize: 1 } } }];\n"
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst f = $('Formulario de alta').first().json;\nconst cfg = $('Config').first().json;\nconst al = (n) => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');\nconst tono = [f['Tono de las respuestas'], f['Indicaciones extra (opcional)']].filter((s) => s && String(s).trim()).join('. ');\nconst fila = {\n  id: 'C' + Date.now().toString(36).toUpperCase(),\n  fecha_alta: hoy(),\n  nombre: String(f['Tu nombre'] ?? '').trim(),\n  negocio: String(f['Nombre del negocio'] ?? '').trim(),\n  direccion: String(f['Dirección o ciudad'] ?? '').trim(),\n  maps_url: String(f['Link de Google Maps (opcional)'] ?? '').trim(),\n  place_id: '',\n  email: String(f['Email donde recibís los avisos de Google'] ?? '').trim().toLowerCase(),\n  telegram_chat_id: '',\n  codigo_telegram: al(8),\n  tono,\n  plan: String(f['Plan'] ?? 'Esencial').split(' ')[0],\n  estado: 'prueba',\n  vence: sumarDias(hoy(), Number(cfg.diasPrueba) || 14),\n  mp_preapproval_id: '',\n  notas: '',\n};\nreturn [{ json: { fila, busqueda: { textQuery: `${fila.negocio}, ${fila.direccion}`, languageCode: 'es', regionCode: cfg.region, pageSize: 1 } } }];\n"
       },
       "id": "993cd45c-e4eb-50c1-ba6c-f2f795053b8a",
       "name": "Preparar cliente",
@@ -299,7 +329,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst c = $('Fila del cliente').first().json;\nconst tg = `https://t.me/${cfg.botUsuario}?start=${c.codigo_telegram}`;\nconst html = `\n<p>Hola ${esc(c.nombre)}, ¡gracias por sumar <strong>${esc(c.negocio)}</strong> a Lokigi3!</p>\n<p>Con 2 pasos empezás a recibir cada reseña nueva con una respuesta lista para copiar y pegar:</p>\n<p><strong>1. Reenviá tus avisos de reseñas de Google</strong> (una sola vez, desde ${esc(c.email)}):</p>\n<ol>\n  <li>En Gmail, entrá a Configuración → Ver toda la configuración → <em>Reenvío y correo POP/IMAP</em> → <em>Agregar una dirección de reenvío</em> y poné <strong>${esc(cfg.bandejaResenas)}</strong>.</li>\n  <li>Gmail te va a pedir un código: te lo reenviamos por email en un par de minutos. Pegalo y confirmá.</li>\n  <li>Creá un filtro: en la búsqueda poné <em>from:(businessprofile-noreply@google.com)</em> → <em>Crear filtro</em> → <em>Reenviar a</em> ${esc(cfg.bandejaResenas)}.</li>\n</ol>\n<p><strong>2. Recibí las respuestas por Telegram</strong> (recomendado): tocá <a href=\"${esc(tg)}\">${esc(tg)}</a> y apretá <em>Iniciar</em>. Si no usás Telegram, te llegan a este email.</p>\n<p>Tu prueba gratis dura hasta el <strong>${esc(c.vence)}</strong>. Para seguir después, suscribite acá: <a href=\"${esc(linkPago(cfg, c.plan))}\">${esc(linkPago(cfg, c.plan))}</a></p>\n<p>¿Dudas? Respondé este email.</p>`;\nreturn [\n  { json: { para: c.email, asunto: `Bienvenido a Lokigi3: 2 pasos para empezar`, html } },\n];\n"
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst c = $('Fila del cliente').first().json;\nconst tg = `https://t.me/${cfg.botUsuario}?start=${c.codigo_telegram}`;\nconst html = `\n<p>Hola ${esc(c.nombre)}, ¡gracias por sumar <strong>${esc(c.negocio)}</strong> a Lokigi3!</p>\n<p>Con 2 pasos empezás a recibir cada reseña nueva con una respuesta lista para copiar y pegar:</p>\n<p><strong>1. Reenviá tus avisos de reseñas de Google</strong> (una sola vez, desde ${esc(c.email)}):</p>\n<ol>\n  <li>En Gmail, entrá a Configuración → Ver toda la configuración → <em>Reenvío y correo POP/IMAP</em> → <em>Agregar una dirección de reenvío</em> y poné <strong>${esc(cfg.bandejaResenas)}</strong>.</li>\n  <li>Gmail te va a pedir un código: te lo reenviamos por email en un par de minutos. Pegalo y confirmá.</li>\n  <li>Creá un filtro: en la búsqueda poné <em>from:(businessprofile-noreply@google.com)</em> → <em>Crear filtro</em> → <em>Reenviar a</em> ${esc(cfg.bandejaResenas)}.</li>\n</ol>\n<p><strong>2. Recibí las respuestas por Telegram</strong> (recomendado): tocá <a href=\"${esc(tg)}\">${esc(tg)}</a> y apretá <em>Iniciar</em>. Si no usás Telegram, te llegan a este email.</p>\n<p>Tu prueba gratis dura hasta el <strong>${esc(c.vence)}</strong>. Para seguir después, suscribite acá: <a href=\"${esc(linkPago(cfg, c.plan))}\">${esc(linkPago(cfg, c.plan))}</a></p>\n<p>¿Dudas? Respondé este email.</p>`;\nreturn [\n  { json: { para: c.email, asunto: `Bienvenido a Lokigi3: 2 pasos para empezar`, html } },\n];\n"
       },
       "id": "751b8779-e57a-506b-a135-b87a7b6aeb22",
       "name": "Armar bienvenida",

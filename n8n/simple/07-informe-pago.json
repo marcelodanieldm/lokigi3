@@ -1,0 +1,850 @@
+{
+  "name": "Lokigi3 · 07 Informe completo pago (Mercado Pago → informe)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lokigi3-informe-pago",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "f8f533df-b229-504c-a98f-6b3a57c77640",
+      "name": "Aviso de pago",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "02f78c04-45e3-5d98-9e2b-68e129709e2a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6de9345-fb0c-5a52-81df-94eff88f6b0b",
+              "name": "sheetId",
+              "value": "1mb1p1yK0ZkCcdNJE8Q_ZryT3FZGmpSGFqv07uqyT3Rc",
+              "type": "string"
+            },
+            {
+              "id": "eb779e95-6214-5ab3-9470-9cbea469c45a",
+              "name": "bandejaResenas",
+              "value": "PEGAR_GMAIL_DE_LOKIGI3@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "bfbae5bb-cbd1-561a-bc58-9abcda6ea640",
+              "name": "remitente",
+              "value": "Lokigi3 <hola@dmglobal.tech>",
+              "type": "string"
+            },
+            {
+              "id": "b8670f4e-8722-5f8d-ad0f-79b30c7e8c7f",
+              "name": "botUsuario",
+              "value": "PEGAR_USUARIO_DEL_BOT_SIN_ARROBA",
+              "type": "string"
+            },
+            {
+              "id": "5f24c6b9-5a3f-5036-83b2-82d670f8e9ff",
+              "name": "adminChatId",
+              "value": "PEGAR_TU_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "65968f7e-cc4e-5d22-b381-cd734d1283e5",
+              "name": "geminiModelo",
+              "value": "gemini-3.5-flash-lite",
+              "type": "string"
+            },
+            {
+              "id": "544f8910-36c2-5041-badf-14bf313b39cb",
+              "name": "region",
+              "value": "AR",
+              "type": "string"
+            },
+            {
+              "id": "6367ad3d-e3da-5122-ada7-acd5442ccff0",
+              "name": "diasPrueba",
+              "value": "14",
+              "type": "string"
+            },
+            {
+              "id": "58702909-a309-5da1-98f8-3b206ad30619",
+              "name": "urlAlta",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-alta",
+              "type": "string"
+            },
+            {
+              "id": "7a47fa49-c400-57e2-b767-06926e2b47f6",
+              "name": "urlAuditoria",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-auditoria",
+              "type": "string"
+            },
+            {
+              "id": "eb2d163b-ded5-5e4d-a637-1c285034e30e",
+              "name": "linkPagoEsencial",
+              "value": "PEGAR_LINK_MP_ESENCIAL",
+              "type": "string"
+            },
+            {
+              "id": "36b76b54-0b55-53d3-a31d-cdcb16378e99",
+              "name": "linkPagoPro",
+              "value": "PEGAR_LINK_MP_PRO",
+              "type": "string"
+            },
+            {
+              "id": "9437ae3a-3193-5160-8eaa-3c4056c58272",
+              "name": "linkPagoAgencia",
+              "value": "PEGAR_LINK_MP_AGENCIA",
+              "type": "string"
+            },
+            {
+              "id": "8555b3c0-17b7-52db-83eb-5c24a8215aa4",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "e5aff8ee-b5db-5c79-b083-381714d3b197",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "bc2c9a52-0b2f-5e26-8aa1-744941cb0d59",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "722d8b6c-11bb-55f0-b35d-b615bc1c98de",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "e12741b5-3ec3-5080-a261-c1d2121d383b",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "a3b27cc9-6c3d-5367-8f17-31c556485300",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const w = $('Aviso de pago').first().json;\nconst b = w.body ?? {}; const q = w.query ?? {};\nconst tipo = String(b.type ?? b.topic ?? q.type ?? q.topic ?? '');\nconst id = String(b.data?.id ?? q['data.id'] ?? (tipo === 'payment' ? q.id : '') ?? '');\n// Solo pagos. El estado real se consulta a Mercado Pago con nuestro token: un aviso falso no entrega nada.\nif (tipo !== 'payment' || !/^\\d{4,30}$/.test(id)) return [];\nreturn [{ json: { id, brasil: String(q.pais ?? '').toUpperCase() === 'BR' } }];\n"
+      },
+      "id": "a4af985d-3259-5f46-a07c-f0555bc72cda",
+      "name": "Qué llegó",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "d510fb22-ffef-5450-b9b1-8b1583ee861b",
+              "leftValue": "={{ $json.brasil }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7e31acd2-ce8c-5068-9ca8-d512797c3708",
+      "name": "¿Cuenta de Brasil?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.mercadopago.com/v1/payments/{{ $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "af86d9f9-4017-5b89-a7b9-65de8a61c508",
+      "name": "MP Brasil: consultar pago",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Mercado Pago Brasil"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.mercadopago.com/v1/payments/{{ $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "37e5cd59-0d90-5f75-bb9d-c753cdeaa937",
+      "name": "MP Argentina: consultar pago",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        400
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Mercado Pago"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $input.first().json;\nif (p.status !== 'approved' || !p.external_reference) return [];\nreturn [{ json: { pagoId: String(p.id), auditoriaId: String(p.external_reference), monto: Number(p.transaction_amount), moneda: p.currency_id, email: String(p.payer?.email ?? '') } }];\n"
+      },
+      "id": "18e956a6-44d7-5423-8327-7f5e42729523",
+      "name": "¿Aprobado?",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Auditorías"
+        },
+        "options": {}
+      },
+      "id": "02ea7f90-7588-5d64-bdcf-8b5b8f1d6465",
+      "name": "Leer auditorías",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        300
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const pago = $('¿Aprobado?').first().json;\nconst a = $('Leer auditorías').all().map((i) => i.json).find((r) => r.id === pago.auditoriaId);\nif (!a) return [{ json: { ok: false, motivo: `Pago ${pago.pagoId} aprobado sin auditoría ${pago.auditoriaId}` } }];\nif (a.estado === 'entregado') return [];  // Mercado Pago avisa más de una vez\nconst [esperado, moneda] = String(a.precio ?? '').split(' ');\nif (moneda && (moneda !== pago.moneda || pago.monto < Number(esperado) * 0.99))\n  return [{ json: { ok: false, motivo: `Pago ${pago.pagoId}: cobró ${pago.monto} ${pago.moneda} y esperaba ${a.precio}` } }];\nconst lang = a.pais === 'BR' ? 'pt' : 'es';\nreturn [{ json: { ok: true, auditoria: a, pago, lang, langCode: lang === 'pt' ? 'pt-BR' : 'es' } }];\n"
+      },
+      "id": "101de11b-fb0c-5b69-96e7-4dd8dfaca675",
+      "name": "Buscar auditoría",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "1b4ec814-0014-5a3c-8b06-563502540cde",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3261b7e9-cc69-53c8-aede-e708f8af21e4",
+      "name": "¿Todo en orden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.adminChatId }}",
+        "text": "=⚠️ Lokigi3 · informe pago: {{ $json.motivo }}. Revisalo a mano.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "f7e921da-93dd-5d1b-8d67-895dd05eac5c",
+      "name": "Avisar a Marcelo (revisar pago)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        480
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Lokigi3 bot de Telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://places.googleapis.com/v1/places/{{ $json.auditoria.place_id }}?languageCode={{ $json.langCode }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "id,displayName,formattedAddress,location,rating,userRatingCount,primaryType,primaryTypeDisplayName,websiteUri,nationalPhoneNumber,regularOpeningHours,photos,businessStatus,googleMapsUri,reviews"
+            }
+          ]
+        }
+      },
+      "id": "dc73f9e0-baa5-5317-a479-d7a3cc90e859",
+      "name": "Places: detalle",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Places API key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const p = $input.first().json;\nconst b = $('Buscar auditoría').first().json;\nconst rubro = p.primaryTypeDisplayName?.text ?? String(p.primaryType ?? '').replace(/_/g, ' ');\nconst body = {\n  textQuery: rubro || (p.displayName?.text ?? ''), languageCode: b.langCode, regionCode: b.auditoria.pais === 'BR' ? 'BR' : 'AR', pageSize: 20, rankPreference: 'RELEVANCE',\n  ...(p.location ? { locationBias: { circle: { center: { latitude: p.location.latitude, longitude: p.location.longitude }, radius: 1500 } } } : {}),\n};\nreturn [{ json: { rubro, busqueda: body } }];\n"
+      },
+      "id": "6a18e22e-31cf-5e6b-8bf0-6e1139be81d9",
+      "name": "Preparar ranking",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.id,places.displayName,places.rating,places.userRatingCount,places.photos,places.regularOpeningHours,places.websiteUri,places.nationalPhoneNumber,places.businessStatus,places.primaryType"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.busqueda) }}"
+      },
+      "id": "51adc69a-ffde-5131-be3f-b9288ef80875",
+      "name": "Places: ranking de la zona",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Places API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst snap = (p) => ({\n  placeId: p.id, name: p.displayName?.text ?? '(sin nombre)', address: p.formattedAddress ?? null,\n  location: p.location ?? null, primaryType: p.primaryType ?? null, typeLabel: p.primaryTypeDisplayName?.text ?? null,\n  rating: p.rating ?? null, reviewCount: p.userRatingCount ?? 0, website: p.websiteUri ?? null,\n  phone: p.nationalPhoneNumber ?? null, hasHours: Boolean(p.regularOpeningHours), photoCount: p.photos?.length ?? 0,\n  businessStatus: p.businessStatus ?? null, mapsUri: p.googleMapsUri ?? null,\n  reviews: (p.reviews ?? []).map((r) => ({ rating: r.rating ?? 0, publishTime: r.publishTime ?? null })),\n});\nconst TXT = {\n  es: {\n    rating: 'Nota promedio', review_volume: 'Cantidad de reseñas', recent_activity: 'Reseñas recientes', negative_recent: 'Reseñas negativas visibles',\n    photos: 'Fotos', hours: 'Horarios', website: 'Sitio web', phone: 'Teléfono', status: 'Estado del negocio',\n    sinNota: 'Todavía no tiene nota en Google.', nota: (r) => `Nota ${r}.`, notaVs: (r, a) => `Nota ${r} contra ${a} de promedio de tu competencia.`,\n    resenas: (n) => `${n} reseñas.`, resenasVs: (n, m) => `${n} reseñas contra ${m} de la competencia (mediana).`,\n    sinFecha: 'No hay reseñas visibles con fecha.', dias: (d) => `La reseña más reciente que muestra Google tiene ${d} días.`,\n    sinResenas: 'Google no muestra reseñas para analizar.', negativas: (n, t) => `${n} de las ${t} reseñas que muestra Google tienen 3 estrellas o menos.`,\n    fotos10: 'Tiene 10 fotos o más.', fotos: (n) => `Tiene ${n} fotos.`, conHorario: 'Tiene horarios cargados.', sinHorario: 'No tiene horarios cargados.',\n    conWeb: 'Tiene sitio web.', sinWeb: 'No tiene sitio web.', conTel: 'Tiene teléfono.', sinTel: 'No tiene teléfono.',\n    abierto: 'Figura abierto.', cerrado: (s) => `Google lo muestra como ${s}.`,\n    faltan: (n) => `Te faltan unas ${n} reseñas para igualar a tu competencia. `,\n    acc: {\n      status: ['Revisá el estado del perfil', 'Google muestra el negocio como cerrado. Si sigue abierto, corregilo ya desde tu Perfil de Negocio: es lo primero que ve un cliente.'],\n      rating: ['Subí tu nota', 'Respondé cada reseña negativa en menos de 24 horas, con nombre y una solución concreta, y pedí reseña a los clientes conformes justo después de atenderlos.'],\n      review_volume: ['Conseguí más reseñas', 'Poné un QR con el link de reseña en el mostrador, el ticket y las mesas, y mandalo por WhatsApp después de cada venta. Sin regalos a cambio: Google lo prohíbe.'],\n      recent_activity: ['Mantené reseñas frescas', 'Google y los clientes valoran las reseñas recientes. Proponete un mínimo de 4 por mes pidiéndolas de forma constante, no en tandas.'],\n      negative_recent: ['Atendé las reseñas negativas visibles', 'Respondé en público con empatía y sin discutir, ofrecé seguir por privado, y arreglá el tema de fondo que se repite.'],\n      photos: ['Sumá fotos', 'Subí al menos 10 fotos reales y actuales: fachada para que te encuentren, interior, productos y equipo. Renovalas cada mes.'],\n      hours: ['Cargá los horarios', 'Sin horarios, Google te muestra menos y los clientes no saben si estás abierto. Cargá también los horarios especiales de feriados.'],\n      website: ['Agregá un sitio web', 'Aunque sea una página simple o tu perfil de Instagram o catálogo de WhatsApp: da confianza y suma clics al perfil.'],\n      phone: ['Agregá un teléfono', 'Poné un número que atiendan, idealmente con WhatsApp, para que te contacten desde Maps.'],\n    },\n    prio: { alta: 'alta', media: 'media', baja: 'baja' },\n  },\n  pt: {\n    rating: 'Nota média', review_volume: 'Quantidade de avaliações', recent_activity: 'Avaliações recentes', negative_recent: 'Avaliações negativas visíveis',\n    photos: 'Fotos', hours: 'Horário de funcionamento', website: 'Site', phone: 'Telefone', status: 'Status do negócio',\n    sinNota: 'Ainda não tem nota no Google.', nota: (r) => `Nota ${r}.`, notaVs: (r, a) => `Nota ${r} contra ${a} de média da sua concorrência.`,\n    resenas: (n) => `${n} avaliações.`, resenasVs: (n, m) => `${n} avaliações contra ${m} da concorrência (mediana).`,\n    sinFecha: 'Não há avaliações visíveis com data.', dias: (d) => `A avaliação mais recente que o Google mostra tem ${d} dias.`,\n    sinResenas: 'O Google não mostra avaliações para analisar.', negativas: (n, t) => `${n} das ${t} avaliações que o Google mostra têm 3 estrelas ou menos.`,\n    fotos10: 'Tem 10 fotos ou mais.', fotos: (n) => `Tem ${n} fotos.`, conHorario: 'Tem horário cadastrado.', sinHorario: 'Não tem horário cadastrado.',\n    conWeb: 'Tem site.', sinWeb: 'Não tem site.', conTel: 'Tem telefone.', sinTel: 'Não tem telefone.',\n    abierto: 'Aparece como aberto.', cerrado: (s) => `O Google mostra como ${s}.`,\n    faltan: (n) => `Faltam cerca de ${n} avaliações para igualar a sua concorrência. `,\n    acc: {\n      status: ['Revise o status do perfil', 'O Google mostra o negócio como fechado. Se continua aberto, corrija já no seu Perfil da Empresa: é a primeira coisa que o cliente vê.'],\n      rating: ['Aumente sua nota', 'Responda cada avaliação negativa em menos de 24 horas, com nome e uma solução concreta, e peça avaliação aos clientes satisfeitos logo depois do atendimento.'],\n      review_volume: ['Consiga mais avaliações', 'Coloque um QR com o link de avaliação no balcão, no cupom e nas mesas, e envie por WhatsApp depois de cada venda. Sem brindes em troca: o Google proíbe.'],\n      recent_activity: ['Mantenha avaliações recentes', 'O Google e os clientes valorizam avaliações recentes. Meta mínima: 4 por mês, pedindo de forma constante, não em lotes.'],\n      negative_recent: ['Cuide das avaliações negativas visíveis', 'Responda em público com empatia e sem discutir, ofereça continuar no privado e resolva o problema que se repete.'],\n      photos: ['Adicione fotos', 'Publique pelo menos 10 fotos reais e atuais: fachada, interior, produtos e equipe. Renove todo mês.'],\n      hours: ['Cadastre o horário', 'Sem horário, o Google mostra menos o seu negócio e o cliente não sabe se você está aberto. Cadastre também os horários de feriados.'],\n      website: ['Adicione um site', 'Mesmo que seja uma página simples, seu Instagram ou catálogo do WhatsApp: passa confiança e gera cliques.'],\n      phone: ['Adicione um telefone', 'Coloque um número que atenda, de preferência com WhatsApp, para que te chamem pelo Maps.'],\n    },\n    prio: { alta: 'alta', media: 'média', baja: 'baixa' },\n  },\n};\nfunction auditar(place, comps, lang) {\n  const T = TXT[lang] ?? TXT.es;\n  const clamp = (n) => Math.max(0, Math.min(1, n));\n  const fmt = (n) => n.toLocaleString(lang === 'pt' ? 'pt-BR' : 'es-AR', { maximumFractionDigits: 1 });\n  const ratings = comps.map((c) => c.rating).filter((r) => r !== null);\n  const avgRating = ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 100) / 100 : null;\n  const counts = comps.map((c) => c.reviewCount).sort((a, b) => a - b);\n  const medianReviews = counts.length ? (counts.length % 2 ? counts[(counts.length - 1) / 2] : (counts[counts.length / 2 - 1] + counts[counts.length / 2]) / 2) : null;\n  const checks = [];\n  const add = (id, weight, score, detail) => checks.push({ id, label: T[id], weight, score, detail });\n  { const r = place.rating; let s = 0; let d = T.sinNota;\n    if (r !== null) { s = clamp((r - 3.5) / 1.3) * 0.7 + clamp(0.5 + (avgRating === null ? 0 : r - avgRating)) * 0.3; d = avgRating === null ? T.nota(fmt(r)) : T.notaVs(fmt(r), fmt(avgRating)); }\n    add('rating', 25, s, d); }\n  { const n = place.reviewCount; const ref = medianReviews ?? 50;\n    add('review_volume', 20, ref <= 0 ? (n > 0 ? 1 : 0) : clamp(n / ref), medianReviews === null ? T.resenas(n) : T.resenasVs(n, fmt(medianReviews))); }\n  { const ds = place.reviews.map((r) => (r.publishTime ? Date.parse(r.publishTime) : NaN)).filter((x) => !Number.isNaN(x));\n    const days = ds.length ? Math.floor((Date.now() - Math.max(...ds)) / 86400000) : null;\n    add('recent_activity', 15, days === null ? 0 : days <= 30 ? 1 : days <= 90 ? 0.5 : 0, days === null ? T.sinFecha : T.dias(days)); }\n  { const neg = place.reviews.filter((r) => r.rating <= 3).length; const t = place.reviews.length;\n    add('negative_recent', 10, t === 0 ? 0.5 : clamp(1 - neg / 2), t === 0 ? T.sinResenas : T.negativas(neg, t)); }\n  add('photos', 10, clamp(place.photoCount / 10), place.photoCount >= 10 ? T.fotos10 : T.fotos(place.photoCount));\n  add('hours', 8, place.hasHours ? 1 : 0, place.hasHours ? T.conHorario : T.sinHorario);\n  add('website', 6, place.website ? 1 : 0, place.website ? T.conWeb : T.sinWeb);\n  add('phone', 6, place.phone ? 1 : 0, place.phone ? T.conTel : T.sinTel);\n  const abierto = place.businessStatus === null || place.businessStatus === 'OPERATIONAL';\n  add('status', 0, abierto ? 1 : 0, abierto ? T.abierto : T.cerrado(place.businessStatus));\n  const raw = checks.reduce((s, c) => s + c.weight * c.score, 0);\n  const puntaje = Math.round(abierto ? raw : Math.min(raw, 20));\n  const orden = { alta: 0, media: 1, baja: 2 };\n  const recs = checks.filter((c) => c.score < 0.9).map((c) => {\n    const lost = c.id === 'status' ? 100 : c.weight * (1 - c.score);\n    let [titulo, accion] = T.acc[c.id];\n    if (c.id === 'review_volume' && medianReviews !== null && place.reviewCount < medianReviews) accion = T.faltan(Math.ceil(medianReviews - place.reviewCount)) + accion;\n    const p = lost >= 10 ? 'alta' : lost >= 5 ? 'media' : 'baja';\n    return { checkId: c.id, p, prioridad: T.prio[p], titulo, accion };\n  }).sort((a, b) => orden[a.p] - orden[b.p]);\n  return { puntaje, checks, recs, avgRating, medianReviews };\n}\n\nconst b = $('Buscar auditoría').first().json;\nconst lang = b.lang;\nconst pt = lang === 'pt';\nconst place = snap($('Places: detalle').first().json);\nconst rubro = $('Preparar ranking').first().json.rubro;\nconst ranking = ($input.first().json?.places ?? []).map(snap);\nconst idx = ranking.findIndex((r) => r.placeId === place.placeId);\nconst posicion = idx >= 0 ? idx + 1 : null;\nconst otros = ranking.filter((r) => r.placeId !== place.placeId);\nconst top3 = otros.slice(0, 3);\nconst a = auditar(place, otros.slice(0, 5), lang);\nconst ciudad = String(place.address ?? '').split(',').slice(-3, -1).join(',').trim();\nconst max = (k) => Math.max(0, ...top3.map((c) => c[k] ?? 0));\nconst brechas = {\n  resenasTop3: max('reviewCount'), notaTop3: top3.length ? Math.round((top3.reduce((s, c) => s + (c.rating ?? 0), 0) / top3.length) * 10) / 10 : null,\n  fotosTop3: max('photoCount'), tusResenas: place.reviewCount, tuNota: place.rating, tusFotos: place.photoCount,\n};\nconst linkResena = `https://search.google.com/local/writereview?placeid=${encodeURIComponent(place.placeId)}`;\nconst prompt = [\n  pt ? 'Você é consultor de SEO local para pequenos negócios no Brasil. Escreva em português do Brasil.' : 'Sos consultor de SEO local para pymes de Latinoamérica. Escribí en español rioplatense, claro y concreto.',\n  `Negocio: ${place.name}. Rubro: ${rubro || 'sin dato'}. Zona: ${ciudad || 'sin dato'}.`,\n  `Puntaje del perfil de Google: ${a.puntaje}/100. Posición en Google Maps para \"${rubro}\" en la zona: ${posicion ? '#' + posicion + ' de ' + ranking.length : 'fuera de los primeros 20'}.`,\n  `Datos: nota ${brechas.tuNota ?? 'sin nota'}, ${brechas.tusResenas} reseñas, ${brechas.tusFotos} fotos, horarios ${place.hasHours ? 'sí' : 'no'}, web ${place.website ? 'sí' : 'no'}, teléfono ${place.phone ? 'sí' : 'no'}.`,\n  `Los 3 primeros de la zona tienen en promedio nota ${brechas.notaTop3 ?? '-'}, hasta ${brechas.resenasTop3} reseñas y hasta ${brechas.fotosTop3} fotos.`,\n  `Problemas detectados, por prioridad: ${a.recs.map((r) => r.titulo).join('; ') || 'ninguno grave'}.`,\n  '',\n  'Devolvé:',\n  '- descripcion: descripción para el Perfil de Empresa de Google, máximo 700 caracteres, sin links, sin promociones ni precios, con el rubro y la zona dichos de forma natural.',\n  '- publicaciones: 4 publicaciones para Google (título corto y texto de 300 a 600 caracteres), una por semana, útiles para el cliente.',\n  '- mensajesResena: 3 mensajes cortos de WhatsApp para pedir una reseña después de una compra; incluí exactamente [LINK_RESENA] donde va el link. Sin ofrecer nada a cambio.',\n  '- respuestas: modelo de respuesta a una reseña positiva, una negativa y una neutra, de máximo 4 oraciones, sin nombres.',\n  '- plan: 4 semanas, cada una con un objetivo y de 3 a 5 tareas concretas que el dueño pueda hacer solo, empezando por los problemas de mayor prioridad.',\n  '- palabrasClave: 6 a 10 búsquedas que la gente de la zona usaría para encontrar este rubro.',\n  'Reglas: no inventes datos del negocio (precios, horarios, servicios, años, premios); si hace falta uno, usá un marcador entre corchetes como [tu horario].',\n].join('\\n');\nreturn [{ json: { b, place, rubro, posicion, totalRanking: ranking.length, top3, a, brechas, linkResena,\n  geminiBody: {\n    contents: [{ role: 'user', parts: [{ text: prompt }] }],\n    generationConfig: { responseMimeType: 'application/json', temperature: 0.6, responseSchema: {\n      type: 'OBJECT', required: ['descripcion', 'publicaciones', 'mensajesResena', 'respuestas', 'plan', 'palabrasClave'],\n      properties: {\n        descripcion: { type: 'STRING' },\n        publicaciones: { type: 'ARRAY', items: { type: 'OBJECT', properties: { titulo: { type: 'STRING' }, texto: { type: 'STRING' } }, required: ['titulo', 'texto'] } },\n        mensajesResena: { type: 'ARRAY', items: { type: 'STRING' } },\n        respuestas: { type: 'OBJECT', properties: { positiva: { type: 'STRING' }, negativa: { type: 'STRING' }, neutra: { type: 'STRING' } }, required: ['positiva', 'negativa', 'neutra'] },\n        plan: { type: 'ARRAY', items: { type: 'OBJECT', properties: { semana: { type: 'INTEGER' }, objetivo: { type: 'STRING' }, tareas: { type: 'ARRAY', items: { type: 'STRING' } } }, required: ['semana', 'objetivo', 'tareas'] } },\n        palabrasClave: { type: 'ARRAY', items: { type: 'STRING' } },\n      } } },\n  } } }];\n"
+      },
+      "id": "b989ee5e-ecf4-55f1-9817-2ff9efba46bc",
+      "name": "Análisis y pedido a Gemini",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/{{ $('Config').first().json.geminiModelo }}:generateContent",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.geminiBody) }}"
+      },
+      "id": "bebdbe31-b81f-5ae1-824e-7ecca8a54bcc",
+      "name": "Gemini: plan y textos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2860,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Gemini API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst d = $('Análisis y pedido a Gemini').first().json;\nconst { b, place, rubro, posicion, totalRanking, top3, a, brechas, linkResena } = d;\nconst pt = b.lang === 'pt';\nlet g = null;\ntry { g = JSON.parse(($input.first().json?.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? '').join('')); } catch {}\nconst L = pt ? {\n  titulo: 'Relatório completo de', pos: 'Sua posição no Google Maps', posTxt: (p, t, r) => p ? `Para a busca \"${r}\" na sua região, você aparece em <strong>#${p}</strong> de ${t} resultados.` : `Para a busca \"${r}\" na sua região, você não aparece entre os ${t} primeiros resultados.`,\n  aprox: 'Posição aproximada: o Google personaliza os resultados segundo a localização de quem busca.',\n  vs: 'Você contra os 3 primeiros', col: ['Negócio', 'Nota', 'Avaliações', 'Fotos', 'Horário', 'Site', 'Telefone'], voce: 'Você',\n  mejoras: 'Todas as melhorias, por prioridade', prio: 'prioridade', plan: 'Plano de 30 dias', semana: 'Semana',\n  textos: 'Textos prontos para colar', desc: 'Descrição do perfil', posts: 'Postagens para o Google (uma por semana)', msgs: 'Mensagens para pedir avaliações',\n  resp: 'Respostas modelo', rp: 'Positiva', rn: 'Negativa', rneu: 'Neutra', kw: 'Buscas para usar nos seus textos',\n  link: 'Seu link para pedir avaliações', qr: 'Imprima este QR e coloque no balcão:', sinIA: 'Os textos prontos não puderam ser gerados agora. Vamos enviá-los em breve por e-mail.',\n  pie: (x) => `Dados do Google Maps em ${x}. Relatório gerado por Lokigi3.`, asunto: (n) => `Seu relatório completo do Google Maps: ${n}`,\n  si: 'sim', no: 'não',\n} : {\n  titulo: 'Informe completo de', pos: 'Tu posición en Google Maps', posTxt: (p, t, r) => p ? `Para la búsqueda \"${r}\" en tu zona aparecés <strong>#${p}</strong> de ${t} resultados.` : `Para la búsqueda \"${r}\" en tu zona no aparecés entre los primeros ${t} resultados.`,\n  aprox: 'Posición aproximada: Google personaliza los resultados según dónde está quien busca.',\n  vs: 'Vos contra los 3 primeros', col: ['Negocio', 'Nota', 'Reseñas', 'Fotos', 'Horarios', 'Web', 'Teléfono'], voce: 'Vos',\n  mejoras: 'Todas las mejoras, por prioridad', prio: 'prioridad', plan: 'Plan de 30 días', semana: 'Semana',\n  textos: 'Textos listos para pegar', desc: 'Descripción del perfil', posts: 'Publicaciones para Google (una por semana)', msgs: 'Mensajes para pedir reseñas',\n  resp: 'Respuestas modelo', rp: 'Positiva', rn: 'Negativa', rneu: 'Neutra', kw: 'Búsquedas para usar en tus textos',\n  link: 'Tu link para pedir reseñas', qr: 'Imprimí este QR y ponelo en el mostrador:', sinIA: 'Los textos listos no se pudieron generar ahora. Te los mandamos por email en breve.',\n  pie: (x) => `Datos de Google Maps al ${x}. Informe generado por Lokigi3.`, asunto: (n) => `Tu informe completo de Google Maps: ${n}`,\n  si: 'sí', no: 'no',\n};\nconst sn = (v) => (v ? L.si : L.no);\nconst td = (v, bold) => `<td style=\"padding:4px 8px;border-bottom:1px solid #eee${bold ? ';font-weight:bold' : ''}\">${v}</td>`;\nconst filaC = (c, yo) => `<tr>${td(esc(yo ? L.voce : c.name), yo)}${td(c.rating ?? '-')}${td(c.reviewCount)}${td(c.photoCount)}${td(sn(c.hasHours))}${td(sn(c.website))}${td(sn(c.phone))}</tr>`;\nconst caja = (t) => `<div style=\"background:#f6f8fa;border:1px solid #ddd;border-radius:6px;padding:10px;white-space:pre-wrap;font-size:14px;margin:6px 0\">${esc(t)}</div>`;\nconst conLink = (t) => String(t ?? '').replaceAll('[LINK_RESENA]', linkResena);\nconst qr = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(linkResena)}`;\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:680px\">\n<h2>${L.titulo} ${esc(place.name)}</h2>\n<p style=\"color:#555\">${esc(place.address ?? '')}${rubro ? ' · ' + esc(rubro) : ''}</p>\n<p style=\"font-size:40px;font-weight:bold;color:${colorPuntaje(a.puntaje)};margin:8px 0\">${a.puntaje}/100</p>\n<h3>${L.pos}</h3>\n<p>${L.posTxt(posicion, totalRanking, esc(rubro))}</p>\n<p style=\"color:#777;font-size:12px\">${L.aprox}</p>\n${top3.length ? `<h3>${L.vs}</h3><table style=\"border-collapse:collapse;font-size:14px\"><tr>${L.col.map((c) => `<th style=\"padding:4px 8px;text-align:left\">${c}</th>`).join('')}</tr>${filaC(place, true)}${top3.map((c) => filaC(c, false)).join('')}</table>` : ''}\n<h3>${L.mejoras}</h3>\n${a.recs.length ? '<ol>' + a.recs.map((r) => `<li><strong>${esc(r.titulo)}</strong> (${L.prio} ${r.prioridad}): ${esc(r.accion)}</li>`).join('') + '</ol>' : ''}\n${g ? `\n<h3>${L.plan}</h3>\n${(g.plan ?? []).map((s) => `<p><strong>${L.semana} ${esc(s.semana)}: ${esc(s.objetivo)}</strong></p><ul>${(s.tareas ?? []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`).join('')}\n<h3>${L.textos}</h3>\n<h4>${L.desc}</h4>${caja(g.descripcion)}\n<h4>${L.posts}</h4>${(g.publicaciones ?? []).map((p) => `<p style=\"margin-bottom:0\"><strong>${esc(p.titulo)}</strong></p>${caja(p.texto)}`).join('')}\n<h4>${L.msgs}</h4>${(g.mensajesResena ?? []).map((m) => caja(conLink(m))).join('')}\n<h4>${L.resp}</h4><p style=\"margin-bottom:0\">${L.rp}</p>${caja(g.respuestas?.positiva)}<p style=\"margin-bottom:0\">${L.rn}</p>${caja(g.respuestas?.negativa)}<p style=\"margin-bottom:0\">${L.rneu}</p>${caja(g.respuestas?.neutra)}\n<h4>${L.kw}</h4><p>${(g.palabrasClave ?? []).map(esc).join(' · ')}</p>` : `<p>${L.sinIA}</p>`}\n<h3>${L.link}</h3>\n<p><a href=\"${esc(linkResena)}\">${esc(linkResena)}</a></p>\n<p>${L.qr}</p><p><img src=\"${esc(qr)}\" width=\"220\" height=\"220\" alt=\"QR\"></p>\n<p style=\"color:#777;font-size:12px;margin-top:24px\">${L.pie(hoy())}</p>\n</div>`;\nreturn [{ json: { para: b.auditoria.email, asunto: L.asunto(place.name), html, textosOk: !!g,\n  cambios: { id: b.auditoria.id, estado: g ? 'entregado' : 'entregado_sin_textos', mp_pago_id: b.pago.pagoId, fecha_entrega: hoy() },\n  aviso: `Lokigi3 · venta 🎉 informe completo de ${place.name} (${b.pago.monto} ${b.pago.moneda}) enviado a ${b.auditoria.email}${g ? '' : '. OJO: sin textos de Gemini, mandalos a mano.'}` } }];\n"
+      },
+      "id": "e2cad7b4-1322-5c20-b06f-57ac5b916aad",
+      "name": "Armar informe completo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1db9dcda-4d5e-5c00-8cfc-3d4eb69ee6b3",
+      "name": "Mandar informe completo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3300,
+        100
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "Lokigi3 envío de emails (SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $input.first().json.cambios }];\n"
+      },
+      "id": "14ea8d7f-35e7-562f-8055-ccff54c529fb",
+      "name": "Cambios en la planilla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3300,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Auditorías"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "49936599-314d-50bd-8574-ad2c6f87b338",
+      "name": "Marcar entregado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3520,
+        300
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.adminChatId }}",
+        "text": "={{ $('Armar informe completo').first().json.aviso }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "807ea634-3ee9-57f4-9ee5-a700378e6eff",
+      "name": "Avisar a Marcelo (venta)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        3740,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Lokigi3 bot de Telegram"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Aviso de pago": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Qué llegó",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qué llegó": {
+      "main": [
+        [
+          {
+            "node": "¿Cuenta de Brasil?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cuenta de Brasil?": {
+      "main": [
+        [
+          {
+            "node": "MP Brasil: consultar pago",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MP Argentina: consultar pago",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MP Brasil: consultar pago": {
+      "main": [
+        [
+          {
+            "node": "¿Aprobado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MP Argentina: consultar pago": {
+      "main": [
+        [
+          {
+            "node": "¿Aprobado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Aprobado?": {
+      "main": [
+        [
+          {
+            "node": "Leer auditorías",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer auditorías": {
+      "main": [
+        [
+          {
+            "node": "Buscar auditoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar auditoría": {
+      "main": [
+        [
+          {
+            "node": "¿Todo en orden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Todo en orden?": {
+      "main": [
+        [
+          {
+            "node": "Places: detalle",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar a Marcelo (revisar pago)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Places: detalle": {
+      "main": [
+        [
+          {
+            "node": "Preparar ranking",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar ranking": {
+      "main": [
+        [
+          {
+            "node": "Places: ranking de la zona",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Places: ranking de la zona": {
+      "main": [
+        [
+          {
+            "node": "Análisis y pedido a Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Análisis y pedido a Gemini": {
+      "main": [
+        [
+          {
+            "node": "Gemini: plan y textos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini: plan y textos": {
+      "main": [
+        [
+          {
+            "node": "Armar informe completo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar informe completo": {
+      "main": [
+        [
+          {
+            "node": "Mandar informe completo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Cambios en la planilla",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cambios en la planilla": {
+      "main": [
+        [
+          {
+            "node": "Marcar entregado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marcar entregado": {
+      "main": [
+        [
+          {
+            "node": "Avisar a Marcelo (venta)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

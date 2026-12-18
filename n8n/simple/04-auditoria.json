@@ -1,24 +1,42 @@
 {
-  "name": "Lokigi3 · 04 Auditoría gratis del perfil de Google Maps",
+  "name": "Lokigi3 · 04 Auditoría gratis + oferta del informe completo",
   "nodes": [
     {
       "parameters": {
-        "formTitle": "Auditoría gratis de tu perfil de Google Maps",
-        "formDescription": "Comparamos tu perfil con tus 5 competidores más cercanos y te mandamos por email un puntaje de 0 a 100 con las mejoras que más te convienen. Privacidad: https://lokigi3.dmglobal.tech/privacidad",
+        "formTitle": "Auditoría gratis de tu perfil de Google Maps · Auditoria grátis do seu perfil no Google Maps",
+        "formDescription": "Comparamos tu perfil con tu competencia cercana y te mandamos por email un puntaje de 0 a 100 con las 3 mejoras que más te convienen. / Comparamos seu perfil com a concorrência próxima e enviamos por e-mail uma nota de 0 a 100 com as 3 melhorias mais importantes. Privacidad: https://lokigi3.dmglobal.tech/privacidad",
         "formFields": {
           "values": [
             {
-              "fieldLabel": "Nombre del negocio",
+              "fieldLabel": "Nombre del negocio / Nome do negócio",
               "requiredField": true,
               "placeholder": "Panadería La Espiga"
             },
             {
-              "fieldLabel": "Dirección o ciudad",
+              "fieldLabel": "Dirección o ciudad / Endereço ou cidade",
               "requiredField": true,
               "placeholder": "Av. Corrientes 1234, CABA"
             },
             {
-              "fieldLabel": "Tu email",
+              "fieldLabel": "País",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Argentina"
+                  },
+                  {
+                    "option": "Brasil"
+                  },
+                  {
+                    "option": "Otro / Outro"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Tu email / Seu e-mail",
               "fieldType": "email",
               "requiredField": true
             }
@@ -30,7 +48,7 @@
           "appendAttribution": false,
           "respondWithOptions": {
             "values": {
-              "formSubmittedText": "¡Gracias! En unos minutos te llega el informe a tu email."
+              "formSubmittedText": "¡Gracias! En unos minutos te llega el informe a tu email. / Obrigado! Em alguns minutos o relatório chega no seu e-mail."
             }
           }
         }
@@ -126,6 +144,36 @@
               "name": "linkPagoAgencia",
               "value": "PEGAR_LINK_MP_AGENCIA",
               "type": "string"
+            },
+            {
+              "id": "a94ca652-72bf-555e-a744-2c199ee73e8e",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "d9ecaebc-fd46-5fad-b50d-8818823507a0",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "2773966e-7f69-5b22-8e01-69e17719a00c",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "b8d31116-09be-5dea-b7cd-a4a35be306d9",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "e7f3edf0-6cc4-5d4a-82d1-a3b8783b70a6",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
             }
           ]
         },
@@ -176,7 +224,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst f = $('Formulario de auditoría').first().json;\nconst cfg = $('Config').first().json;\nconst email = String(f['Tu email'] ?? '').trim().toLowerCase();\n// Máximo 3 auditorías por email por día, para no gastar el cupo gratis de Places.\nconst deHoy = $('Leer auditorías').all().map((i) => i.json).filter((a) => String(a.email).toLowerCase() === email && a.fecha === hoy());\nif (!email || deHoy.length >= 3) return [];\nreturn [{ json: { email, negocio: String(f['Nombre del negocio']).trim(), direccion: String(f['Dirección o ciudad']).trim(),\n  busqueda: { textQuery: `${f['Nombre del negocio']}, ${f['Dirección o ciudad']}`, languageCode: 'es', regionCode: cfg.region, pageSize: 1 } } }];\n"
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst f = $('Formulario de auditoría').first().json;\nconst email = String(f['Tu email / Seu e-mail'] ?? '').trim().toLowerCase();\nconst pais = /brasil/i.test(f['País'] ?? '') ? 'BR' : 'AR';\nconst lang = pais === 'BR' ? 'pt' : 'es';\n// Máximo 3 auditorías por email por día, para no gastar el cupo gratis de Places.\nconst deHoy = $('Leer auditorías').all().map((i) => i.json).filter((a) => String(a.email).toLowerCase() === email && a.fecha === hoy());\nif (!email || deHoy.length >= 3) return [];\nconst negocio = String(f['Nombre del negocio / Nome do negócio']).trim();\nconst direccion = String(f['Dirección o ciudad / Endereço ou cidade']).trim();\nreturn [{ json: { email, pais, lang, negocio, direccion,\n  busqueda: { textQuery: `${negocio}, ${direccion}`, languageCode: lang === 'pt' ? 'pt-BR' : 'es', regionCode: pais, pageSize: 1 } } }];\n"
       },
       "id": "6c99a936-5d28-5c34-9091-6c10a187e680",
       "name": "Validar y buscar",
@@ -263,7 +311,7 @@
     {
       "parameters": {
         "method": "GET",
-        "url": "=https://places.googleapis.com/v1/places/{{ $json.places[0].id }}?languageCode=es",
+        "url": "=https://places.googleapis.com/v1/places/{{ $json.places[0].id }}?languageCode={{ $('Validar y buscar').first().json.lang === 'pt' ? 'pt-BR' : 'es' }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "options": {
@@ -299,7 +347,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const p = $input.first().json;\nconst body = p.location && p.primaryType ? {\n  includedPrimaryTypes: [p.primaryType], maxResultCount: 6, rankPreference: 'POPULARITY', languageCode: 'es',\n  locationRestriction: { circle: { center: { latitude: p.location.latitude, longitude: p.location.longitude }, radius: 2000 } },\n} : null;\nreturn [{ json: { cercanos: body } }];\n"
+        "jsCode": "const p = $input.first().json;\nconst lang = $('Validar y buscar').first().json.lang;\nconst body = p.location && p.primaryType ? {\n  includedPrimaryTypes: [p.primaryType], maxResultCount: 6, rankPreference: 'POPULARITY', languageCode: lang === 'pt' ? 'pt-BR' : 'es',\n  locationRestriction: { circle: { center: { latitude: p.location.latitude, longitude: p.location.longitude }, radius: 2000 } },\n} : null;\nreturn [{ json: { cercanos: body } }];\n"
       },
       "id": "a1786a88-1d47-5852-a232-bfec52c56fb1",
       "name": "Preparar competencia",
@@ -353,14 +401,142 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst pedido = $('Validar y buscar').first().json;\nconst snap = (p) => ({\n  placeId: p.id, name: p.displayName?.text ?? '(sin nombre)', address: p.formattedAddress ?? null,\n  rating: p.rating ?? null, reviewCount: p.userRatingCount ?? 0, website: p.websiteUri ?? null,\n  phone: p.nationalPhoneNumber ?? null, hasHours: Boolean(p.regularOpeningHours), photoCount: p.photos?.length ?? 0,\n  businessStatus: p.businessStatus ?? null, mapsUri: p.googleMapsUri ?? null, typeLabel: p.primaryTypeDisplayName?.text ?? null,\n  reviews: (p.reviews ?? []).map((r) => ({ rating: r.rating ?? 0, publishTime: r.publishTime ?? null })),\n});\nconst place = snap($('Places: detalle').first().json);\nconst comps = ($input.first().json?.places ?? []).filter((p) => p.id !== place.placeId).slice(0, 5).map(snap);\n\nconst clamp = (n) => Math.max(0, Math.min(1, n));\nconst fmt = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: 1 });\nconst ratings = comps.map((c) => c.rating).filter((r) => r !== null);\nconst avgRating = ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 100) / 100 : null;\nconst counts = comps.map((c) => c.reviewCount).sort((a, b) => a - b);\nconst medianReviews = counts.length ? (counts.length % 2 ? counts[(counts.length - 1) / 2] : (counts[counts.length / 2 - 1] + counts[counts.length / 2]) / 2) : null;\nconst checks = [];\n{\n  const r = place.rating; let score = 0; let detail = 'Todavía no tiene nota en Google.';\n  if (r !== null) { score = clamp((r - 3.5) / 1.3) * 0.7 + clamp(0.5 + (avgRating === null ? 0 : r - avgRating)) * 0.3;\n    detail = avgRating === null ? `Nota ${fmt(r)}.` : `Nota ${fmt(r)} contra ${fmt(avgRating)} de promedio de tu competencia.`; }\n  checks.push({ id: 'rating', label: 'Nota promedio', weight: 25, score, detail });\n}\n{\n  const n = place.reviewCount; const ref = medianReviews ?? 50;\n  checks.push({ id: 'review_volume', label: 'Cantidad de reseñas', weight: 20, score: ref <= 0 ? (n > 0 ? 1 : 0) : clamp(n / ref),\n    detail: medianReviews === null ? `${n} reseñas.` : `${n} reseñas contra ${fmt(medianReviews)} de la competencia (mediana).` });\n}\n{\n  const ds = place.reviews.map((r) => (r.publishTime ? Date.parse(r.publishTime) : NaN)).filter((d) => !Number.isNaN(d));\n  const days = ds.length ? Math.floor((Date.now() - Math.max(...ds)) / 86400000) : null;\n  checks.push({ id: 'recent_activity', label: 'Reseñas recientes', weight: 15, score: days === null ? 0 : days <= 30 ? 1 : days <= 90 ? 0.5 : 0,\n    detail: days === null ? 'No hay reseñas visibles con fecha.' : `La reseña más reciente que muestra Google tiene ${days} días.` });\n}\n{\n  const neg = place.reviews.filter((r) => r.rating <= 3).length; const total = place.reviews.length;\n  checks.push({ id: 'negative_recent', label: 'Reseñas negativas visibles', weight: 10, score: total === 0 ? 0.5 : clamp(1 - neg / 2),\n    detail: total === 0 ? 'Google no muestra reseñas para analizar.' : `${neg} de las ${total} reseñas que muestra Google tienen 3 estrellas o menos.` });\n}\nchecks.push({ id: 'photos', label: 'Fotos', weight: 10, score: clamp(place.photoCount / 10), detail: place.photoCount >= 10 ? 'Tiene 10 fotos o más.' : `Tiene ${place.photoCount} fotos.` });\nchecks.push({ id: 'hours', label: 'Horarios', weight: 8, score: place.hasHours ? 1 : 0, detail: place.hasHours ? 'Tiene horarios cargados.' : 'No tiene horarios cargados.' });\nchecks.push({ id: 'website', label: 'Sitio web', weight: 6, score: place.website ? 1 : 0, detail: place.website ? 'Tiene sitio web.' : 'No tiene sitio web.' });\nchecks.push({ id: 'phone', label: 'Teléfono', weight: 6, score: place.phone ? 1 : 0, detail: place.phone ? 'Tiene teléfono.' : 'No tiene teléfono.' });\nconst abierto = place.businessStatus === null || place.businessStatus === 'OPERATIONAL';\nchecks.push({ id: 'status', label: 'Estado del negocio', weight: 0, score: abierto ? 1 : 0, detail: abierto ? 'Figura abierto.' : `Google lo muestra como ${place.businessStatus}.` });\nconst raw = checks.reduce((s, c) => s + c.weight * c.score, 0);\nconst puntaje = Math.round(abierto ? raw : Math.min(raw, 20));\n\nconst ACC = {\n  status: ['Revisá el estado del perfil', 'Google muestra el negocio como cerrado. Si sigue abierto, corregilo ya desde tu Perfil de Negocio: es lo primero que ve un cliente.'],\n  rating: ['Subí tu nota', 'Respondé cada reseña negativa en menos de 24 horas, con nombre y una solución concreta, y pedí reseña a los clientes conformes justo después de atenderlos.'],\n  review_volume: ['Conseguí más reseñas', 'Poné un QR con el link de reseña en el mostrador, el ticket y las mesas, y mandalo por WhatsApp después de cada venta. Sin regalos a cambio: Google lo prohíbe.'],\n  recent_activity: ['Mantené reseñas frescas', 'Google y los clientes valoran las reseñas recientes. Proponete un mínimo de 4 por mes pidiéndolas de forma constante, no en tandas.'],\n  negative_recent: ['Atendé las reseñas negativas visibles', 'Respondé en público con empatía y sin discutir, ofrecé seguir por privado, y arreglá el tema de fondo que se repite.'],\n  photos: ['Sumá fotos', 'Subí al menos 10 fotos reales y actuales: fachada para que te encuentren, interior, productos y equipo. Renovalas cada mes.'],\n  hours: ['Cargá los horarios', 'Sin horarios, Google te muestra menos y los clientes no saben si estás abierto. Cargá también los horarios especiales de feriados.'],\n  website: ['Agregá un sitio web', 'Aunque sea una página simple o tu perfil de Instagram o catálogo de WhatsApp: da confianza y suma clics al perfil.'],\n  phone: ['Agregá un teléfono', 'Poné un número que atiendan, idealmente con WhatsApp, para que te contacten desde Maps.'],\n};\nconst orden = { alta: 0, media: 1, baja: 2 };\nconst recs = checks.filter((c) => c.score < 0.9).map((c) => {\n  const lost = c.id === 'status' ? 100 : c.weight * (1 - c.score);\n  let [titulo, accion] = ACC[c.id];\n  if (c.id === 'review_volume' && medianReviews !== null && place.reviewCount < medianReviews)\n    accion = `Te faltan unas ${Math.ceil(medianReviews - place.reviewCount)} reseñas para igualar a tu competencia. ${accion}`;\n  return { prioridad: lost >= 10 ? 'alta' : lost >= 5 ? 'media' : 'baja', titulo, accion };\n}).sort((a, b) => orden[a.prioridad] - orden[b.prioridad]);\n\nconst color = puntaje >= 75 ? '#1a7f37' : puntaje >= 50 ? '#b7791f' : '#c53030';\nconst fila = (c) => `<tr><td style=\"padding:4px 8px\">${esc(c.label)}</td><td style=\"padding:4px 8px\">${Math.round(c.score * 100)}%</td><td style=\"padding:4px 8px\">${esc(c.detail)}</td></tr>`;\nconst comp = (c) => `<tr><td style=\"padding:4px 8px\">${esc(c.name)}</td><td style=\"padding:4px 8px\">${c.rating ?? '-'}</td><td style=\"padding:4px 8px\">${c.reviewCount}</td><td style=\"padding:4px 8px\">${c.photoCount}</td></tr>`;\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:640px\">\n<h2>Auditoría de ${esc(place.name)}</h2>\n<p style=\"color:#555\">${esc(place.address ?? '')}${place.typeLabel ? ' · ' + esc(place.typeLabel) : ''}</p>\n<p style=\"font-size:40px;font-weight:bold;color:${color};margin:8px 0\">${puntaje}/100</p>\n<h3>Qué mejorar primero</h3>\n${recs.length ? '<ol>' + recs.map((r) => `<li><strong>${esc(r.titulo)}</strong> (prioridad ${r.prioridad}): ${esc(r.accion)}</li>`).join('') + '</ol>' : '<p>¡Tu perfil está muy bien! Mantené el ritmo de reseñas y respuestas.</p>'}\n<h3>Detalle</h3>\n<table style=\"border-collapse:collapse;font-size:14px\">${checks.filter((c) => c.weight > 0).map(fila).join('')}</table>\n${comps.length ? `<h3>Tu competencia cercana</h3><table style=\"border-collapse:collapse;font-size:14px\"><tr><th style=\"padding:4px 8px;text-align:left\">Negocio</th><th style=\"padding:4px 8px\">Nota</th><th style=\"padding:4px 8px\">Reseñas</th><th style=\"padding:4px 8px\">Fotos</th></tr>${comps.map(comp).join('')}</table>` : ''}\n<p style=\"margin-top:24px\">¿Querés que te avisemos cada reseña nueva con una respuesta lista para copiar y pegar? Probá Lokigi3 14 días gratis: <a href=\"${esc(cfg.urlAlta)}\">${esc(cfg.urlAlta)}</a></p>\n<p style=\"color:#777;font-size:12px\">Datos públicos de Google Maps al ${hoy()}. Si este no es tu negocio, respondé este email con el link de Google Maps correcto.</p>\n</div>`;\nreturn [{ json: { para: pedido.email, asunto: `Tu perfil de Google Maps: ${puntaje}/100`, html,\n  fila: { fecha: hoy(), email: pedido.email, place_id: place.placeId, puntaje } } }];\n"
+        "url": "https://open.er-api.com/v6/latest/USD",
+        "options": {
+          "timeout": 15000
+        }
       },
-      "id": "cb9bc7b7-8ea9-5b46-af4c-297f8fb8685e",
-      "name": "Puntaje e informe",
+      "id": "2ef699e2-60f5-5042-9bfd-a5b49b1b0784",
+      "name": "Cotización del dólar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        200
+      ],
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst snap = (p) => ({\n  placeId: p.id, name: p.displayName?.text ?? '(sin nombre)', address: p.formattedAddress ?? null,\n  location: p.location ?? null, primaryType: p.primaryType ?? null, typeLabel: p.primaryTypeDisplayName?.text ?? null,\n  rating: p.rating ?? null, reviewCount: p.userRatingCount ?? 0, website: p.websiteUri ?? null,\n  phone: p.nationalPhoneNumber ?? null, hasHours: Boolean(p.regularOpeningHours), photoCount: p.photos?.length ?? 0,\n  businessStatus: p.businessStatus ?? null, mapsUri: p.googleMapsUri ?? null,\n  reviews: (p.reviews ?? []).map((r) => ({ rating: r.rating ?? 0, publishTime: r.publishTime ?? null })),\n});\nconst TXT = {\n  es: {\n    rating: 'Nota promedio', review_volume: 'Cantidad de reseñas', recent_activity: 'Reseñas recientes', negative_recent: 'Reseñas negativas visibles',\n    photos: 'Fotos', hours: 'Horarios', website: 'Sitio web', phone: 'Teléfono', status: 'Estado del negocio',\n    sinNota: 'Todavía no tiene nota en Google.', nota: (r) => `Nota ${r}.`, notaVs: (r, a) => `Nota ${r} contra ${a} de promedio de tu competencia.`,\n    resenas: (n) => `${n} reseñas.`, resenasVs: (n, m) => `${n} reseñas contra ${m} de la competencia (mediana).`,\n    sinFecha: 'No hay reseñas visibles con fecha.', dias: (d) => `La reseña más reciente que muestra Google tiene ${d} días.`,\n    sinResenas: 'Google no muestra reseñas para analizar.', negativas: (n, t) => `${n} de las ${t} reseñas que muestra Google tienen 3 estrellas o menos.`,\n    fotos10: 'Tiene 10 fotos o más.', fotos: (n) => `Tiene ${n} fotos.`, conHorario: 'Tiene horarios cargados.', sinHorario: 'No tiene horarios cargados.',\n    conWeb: 'Tiene sitio web.', sinWeb: 'No tiene sitio web.', conTel: 'Tiene teléfono.', sinTel: 'No tiene teléfono.',\n    abierto: 'Figura abierto.', cerrado: (s) => `Google lo muestra como ${s}.`,\n    faltan: (n) => `Te faltan unas ${n} reseñas para igualar a tu competencia. `,\n    acc: {\n      status: ['Revisá el estado del perfil', 'Google muestra el negocio como cerrado. Si sigue abierto, corregilo ya desde tu Perfil de Negocio: es lo primero que ve un cliente.'],\n      rating: ['Subí tu nota', 'Respondé cada reseña negativa en menos de 24 horas, con nombre y una solución concreta, y pedí reseña a los clientes conformes justo después de atenderlos.'],\n      review_volume: ['Conseguí más reseñas', 'Poné un QR con el link de reseña en el mostrador, el ticket y las mesas, y mandalo por WhatsApp después de cada venta. Sin regalos a cambio: Google lo prohíbe.'],\n      recent_activity: ['Mantené reseñas frescas', 'Google y los clientes valoran las reseñas recientes. Proponete un mínimo de 4 por mes pidiéndolas de forma constante, no en tandas.'],\n      negative_recent: ['Atendé las reseñas negativas visibles', 'Respondé en público con empatía y sin discutir, ofrecé seguir por privado, y arreglá el tema de fondo que se repite.'],\n      photos: ['Sumá fotos', 'Subí al menos 10 fotos reales y actuales: fachada para que te encuentren, interior, productos y equipo. Renovalas cada mes.'],\n      hours: ['Cargá los horarios', 'Sin horarios, Google te muestra menos y los clientes no saben si estás abierto. Cargá también los horarios especiales de feriados.'],\n      website: ['Agregá un sitio web', 'Aunque sea una página simple o tu perfil de Instagram o catálogo de WhatsApp: da confianza y suma clics al perfil.'],\n      phone: ['Agregá un teléfono', 'Poné un número que atiendan, idealmente con WhatsApp, para que te contacten desde Maps.'],\n    },\n    prio: { alta: 'alta', media: 'media', baja: 'baja' },\n  },\n  pt: {\n    rating: 'Nota média', review_volume: 'Quantidade de avaliações', recent_activity: 'Avaliações recentes', negative_recent: 'Avaliações negativas visíveis',\n    photos: 'Fotos', hours: 'Horário de funcionamento', website: 'Site', phone: 'Telefone', status: 'Status do negócio',\n    sinNota: 'Ainda não tem nota no Google.', nota: (r) => `Nota ${r}.`, notaVs: (r, a) => `Nota ${r} contra ${a} de média da sua concorrência.`,\n    resenas: (n) => `${n} avaliações.`, resenasVs: (n, m) => `${n} avaliações contra ${m} da concorrência (mediana).`,\n    sinFecha: 'Não há avaliações visíveis com data.', dias: (d) => `A avaliação mais recente que o Google mostra tem ${d} dias.`,\n    sinResenas: 'O Google não mostra avaliações para analisar.', negativas: (n, t) => `${n} das ${t} avaliações que o Google mostra têm 3 estrelas ou menos.`,\n    fotos10: 'Tem 10 fotos ou mais.', fotos: (n) => `Tem ${n} fotos.`, conHorario: 'Tem horário cadastrado.', sinHorario: 'Não tem horário cadastrado.',\n    conWeb: 'Tem site.', sinWeb: 'Não tem site.', conTel: 'Tem telefone.', sinTel: 'Não tem telefone.',\n    abierto: 'Aparece como aberto.', cerrado: (s) => `O Google mostra como ${s}.`,\n    faltan: (n) => `Faltam cerca de ${n} avaliações para igualar a sua concorrência. `,\n    acc: {\n      status: ['Revise o status do perfil', 'O Google mostra o negócio como fechado. Se continua aberto, corrija já no seu Perfil da Empresa: é a primeira coisa que o cliente vê.'],\n      rating: ['Aumente sua nota', 'Responda cada avaliação negativa em menos de 24 horas, com nome e uma solução concreta, e peça avaliação aos clientes satisfeitos logo depois do atendimento.'],\n      review_volume: ['Consiga mais avaliações', 'Coloque um QR com o link de avaliação no balcão, no cupom e nas mesas, e envie por WhatsApp depois de cada venda. Sem brindes em troca: o Google proíbe.'],\n      recent_activity: ['Mantenha avaliações recentes', 'O Google e os clientes valorizam avaliações recentes. Meta mínima: 4 por mês, pedindo de forma constante, não em lotes.'],\n      negative_recent: ['Cuide das avaliações negativas visíveis', 'Responda em público com empatia e sem discutir, ofereça continuar no privado e resolva o problema que se repete.'],\n      photos: ['Adicione fotos', 'Publique pelo menos 10 fotos reais e atuais: fachada, interior, produtos e equipe. Renove todo mês.'],\n      hours: ['Cadastre o horário', 'Sem horário, o Google mostra menos o seu negócio e o cliente não sabe se você está aberto. Cadastre também os horários de feriados.'],\n      website: ['Adicione um site', 'Mesmo que seja uma página simples, seu Instagram ou catálogo do WhatsApp: passa confiança e gera cliques.'],\n      phone: ['Adicione um telefone', 'Coloque um número que atenda, de preferência com WhatsApp, para que te chamem pelo Maps.'],\n    },\n    prio: { alta: 'alta', media: 'média', baja: 'baixa' },\n  },\n};\nfunction auditar(place, comps, lang) {\n  const T = TXT[lang] ?? TXT.es;\n  const clamp = (n) => Math.max(0, Math.min(1, n));\n  const fmt = (n) => n.toLocaleString(lang === 'pt' ? 'pt-BR' : 'es-AR', { maximumFractionDigits: 1 });\n  const ratings = comps.map((c) => c.rating).filter((r) => r !== null);\n  const avgRating = ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 100) / 100 : null;\n  const counts = comps.map((c) => c.reviewCount).sort((a, b) => a - b);\n  const medianReviews = counts.length ? (counts.length % 2 ? counts[(counts.length - 1) / 2] : (counts[counts.length / 2 - 1] + counts[counts.length / 2]) / 2) : null;\n  const checks = [];\n  const add = (id, weight, score, detail) => checks.push({ id, label: T[id], weight, score, detail });\n  { const r = place.rating; let s = 0; let d = T.sinNota;\n    if (r !== null) { s = clamp((r - 3.5) / 1.3) * 0.7 + clamp(0.5 + (avgRating === null ? 0 : r - avgRating)) * 0.3; d = avgRating === null ? T.nota(fmt(r)) : T.notaVs(fmt(r), fmt(avgRating)); }\n    add('rating', 25, s, d); }\n  { const n = place.reviewCount; const ref = medianReviews ?? 50;\n    add('review_volume', 20, ref <= 0 ? (n > 0 ? 1 : 0) : clamp(n / ref), medianReviews === null ? T.resenas(n) : T.resenasVs(n, fmt(medianReviews))); }\n  { const ds = place.reviews.map((r) => (r.publishTime ? Date.parse(r.publishTime) : NaN)).filter((x) => !Number.isNaN(x));\n    const days = ds.length ? Math.floor((Date.now() - Math.max(...ds)) / 86400000) : null;\n    add('recent_activity', 15, days === null ? 0 : days <= 30 ? 1 : days <= 90 ? 0.5 : 0, days === null ? T.sinFecha : T.dias(days)); }\n  { const neg = place.reviews.filter((r) => r.rating <= 3).length; const t = place.reviews.length;\n    add('negative_recent', 10, t === 0 ? 0.5 : clamp(1 - neg / 2), t === 0 ? T.sinResenas : T.negativas(neg, t)); }\n  add('photos', 10, clamp(place.photoCount / 10), place.photoCount >= 10 ? T.fotos10 : T.fotos(place.photoCount));\n  add('hours', 8, place.hasHours ? 1 : 0, place.hasHours ? T.conHorario : T.sinHorario);\n  add('website', 6, place.website ? 1 : 0, place.website ? T.conWeb : T.sinWeb);\n  add('phone', 6, place.phone ? 1 : 0, place.phone ? T.conTel : T.sinTel);\n  const abierto = place.businessStatus === null || place.businessStatus === 'OPERATIONAL';\n  add('status', 0, abierto ? 1 : 0, abierto ? T.abierto : T.cerrado(place.businessStatus));\n  const raw = checks.reduce((s, c) => s + c.weight * c.score, 0);\n  const puntaje = Math.round(abierto ? raw : Math.min(raw, 20));\n  const orden = { alta: 0, media: 1, baja: 2 };\n  const recs = checks.filter((c) => c.score < 0.9).map((c) => {\n    const lost = c.id === 'status' ? 100 : c.weight * (1 - c.score);\n    let [titulo, accion] = T.acc[c.id];\n    if (c.id === 'review_volume' && medianReviews !== null && place.reviewCount < medianReviews) accion = T.faltan(Math.ceil(medianReviews - place.reviewCount)) + accion;\n    const p = lost >= 10 ? 'alta' : lost >= 5 ? 'media' : 'baja';\n    return { checkId: c.id, p, prioridad: T.prio[p], titulo, accion };\n  }).sort((a, b) => orden[a.p] - orden[b.p]);\n  return { puntaje, checks, recs, avgRating, medianReviews };\n}\n\n// USD → moneda local con la cotización del día (open.er-api.com); si falla, la de respaldo del Config.\nfunction precioLocal(cfg, pais, cot) {\n  const usd = Number(cfg.precioInformeUSD) || 12;\n  if (pais === 'BR') {\n    const t = Number(cot?.rates?.BRL) || Number(cfg.tasaBRLRespaldo);\n    if (!Number.isFinite(t) || t <= 0) return null;\n    const v = Math.ceil(usd * t) - 0.1;\n    return { pais, moneda: 'BRL', monto: Number(v.toFixed(2)), texto: `R$ ${v.toFixed(2).replace('.', ',')}`, usd };\n  }\n  const t = Number(cot?.rates?.ARS) || Number(cfg.tasaARSRespaldo);\n  if (!Number.isFinite(t) || t <= 0) return null;\n  const v = Math.ceil((usd * t) / 100) * 100;\n  return { pais: 'AR', moneda: 'ARS', monto: v, texto: `$ ${v.toLocaleString('es-AR')} (pesos argentinos)`, usd };\n}\n\nconst cfg = $('Config').first().json;\nconst pedido = $('Validar y buscar').first().json;\nconst place = snap($('Places: detalle').first().json);\nconst comps = ($('Places: competencia').first().json?.places ?? []).filter((p) => p.id !== place.placeId).slice(0, 5).map(snap);\nconst a = auditar(place, comps, pedido.lang);\nconst precio = precioLocal(cfg, pedido.pais, $input.first().json);\nconst id = 'A' + Date.now().toString(36).toUpperCase();\nconst pt = pedido.lang === 'pt';\nconst preferencia = precio && {\n  items: [{ id: 'informe-maps', title: pt ? 'Relatório completo de posicionamento no Google Maps' : 'Informe completo de posicionamiento en Google Maps',\n    description: place.name.slice(0, 200), quantity: 1, currency_id: precio.moneda, unit_price: precio.monto }],\n  payer: { email: pedido.email },\n  external_reference: id,\n  notification_url: `${cfg.urlWebhookInforme}?pais=${precio.pais}`,\n  back_urls: { success: `${cfg.urlLanding}/?pago=ok`, pending: `${cfg.urlLanding}/?pago=pendiente`, failure: `${cfg.urlLanding}/?pago=error` },\n  auto_return: 'approved',\n  statement_descriptor: 'LOKIGI3',\n};\nreturn [{ json: { id, pedido, place, comps, a, precio, preferencia, esBrasil: precio?.pais === 'BR' } }];\n"
+      },
+      "id": "7f79ba27-e879-5ba0-879f-1bed55a7bea4",
+      "name": "Puntaje y precio",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1980,
+        2200,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "154c1d02-027c-5502-9191-2273777577c9",
+              "leftValue": "={{ $json.esBrasil }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "09b9fe0a-e37f-5187-b1e0-f57c07daef30",
+      "name": "¿Cobro en reales?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        2420,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.mercadopago.com/checkout/preferences",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.preferencia) }}"
+      },
+      "id": "5334e767-fb05-5e8d-97df-f968cccc6910",
+      "name": "MP Brasil: link de pago",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Mercado Pago Brasil"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.mercadopago.com/checkout/preferences",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.preferencia) }}"
+      },
+      "id": "89e7aed2-66c6-5aa3-a0f9-7168dc6930fb",
+      "name": "MP Argentina: link de pago",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2640,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Mercado Pago"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst { id, pedido, place, comps, a, precio } = $('Puntaje y precio').first().json;\nconst link = $input.first().json?.init_point ?? null;\nconst pt = pedido.lang === 'pt';\nconst L = pt ? {\n  titulo: 'Auditoria de', top: 'As 3 melhorias que mais importam', detalle: 'Diagnóstico', comp: 'Sua concorrência próxima',\n  compTxt: (n, r, m) => `Comparamos com ${n} concorrentes num raio de 2 km: nota média ${r ?? '-'} e ${m ?? '-'} avaliações (mediana).`,\n  mas: (n) => `Encontramos mais ${n} melhorias. Estão no relatório completo:`, bien: 'Seu perfil está muito bem! Continue pedindo e respondendo avaliações.',\n  ofertaT: 'Relatório completo', oferta: [\n    'Sua posição no Google Maps para a busca principal do seu ramo, comparada com os 3 primeiros da sua região.',\n    'Todas as melhorias, priorizadas e com o passo a passo.',\n    'Plano de 30 dias, semana a semana.',\n    'Textos prontos para colar: descrição do perfil, 4 postagens, 3 mensagens para pedir avaliações e respostas modelo.',\n  ], boton: (p) => `Quero o relatório completo por ${p}`, pago: 'Pagamento único pelo Mercado Pago. O relatório chega neste e-mail em minutos.',\n  sinLink: 'Para receber o relatório completo, responda este e-mail.',\n  pie: (d) => `Dados públicos do Google Maps em ${d}. Se este não é o seu negócio, responda este e-mail com o link correto do Google Maps.`,\n  asunto: (n) => `Seu perfil no Google Maps: ${n}/100`,\n} : {\n  titulo: 'Auditoría de', top: 'Las 3 mejoras que más te convienen', detalle: 'Diagnóstico', comp: 'Tu competencia cercana',\n  compTxt: (n, r, m) => `Te comparamos con ${n} competidores a 2 km: nota promedio ${r ?? '-'} y ${m ?? '-'} reseñas (mediana).`,\n  mas: (n) => `Encontramos ${n} mejoras más. Están en el informe completo:`, bien: '¡Tu perfil está muy bien! Seguí pidiendo y respondiendo reseñas.',\n  ofertaT: 'Informe completo', oferta: [\n    'Tu posición en Google Maps para la búsqueda principal de tu rubro, comparada con los 3 primeros de tu zona.',\n    'Todas las mejoras, priorizadas y con el paso a paso.',\n    'Plan de 30 días, semana por semana.',\n    'Textos listos para pegar: descripción del perfil, 4 publicaciones, 3 mensajes para pedir reseñas y respuestas modelo.',\n  ], boton: (p) => `Quiero el informe completo por ${p}`, pago: 'Pago único por Mercado Pago. El informe te llega a este email en minutos.',\n  sinLink: 'Para recibir el informe completo, respondé este email.',\n  pie: (d) => `Datos públicos de Google Maps al ${d}. Si este no es tu negocio, respondé este email con el link de Google Maps correcto.`,\n  asunto: (n) => `Tu perfil de Google Maps: ${n}/100`,\n};\nconst top = a.recs.slice(0, 3);\nconst resto = a.recs.slice(3);\nconst fila = (c) => `<tr><td style=\"padding:4px 8px\">${esc(c.label)}</td><td style=\"padding:4px 8px\">${Math.round(c.score * 100)}%</td><td style=\"padding:4px 8px\">${esc(c.detail)}</td></tr>`;\nconst html = `\n<div style=\"font-family:Arial,sans-serif;max-width:640px\">\n<h2>${L.titulo} ${esc(place.name)}</h2>\n<p style=\"color:#555\">${esc(place.address ?? '')}${place.typeLabel ? ' · ' + esc(place.typeLabel) : ''}</p>\n<p style=\"font-size:40px;font-weight:bold;color:${colorPuntaje(a.puntaje)};margin:8px 0\">${a.puntaje}/100</p>\n<h3>${L.top}</h3>\n${top.length ? '<ol>' + top.map((r) => `<li><strong>${esc(r.titulo)}</strong>: ${esc(r.accion)}</li>`).join('') + '</ol>' : `<p>${L.bien}</p>`}\n${resto.length ? `<p>${L.mas(resto.length)} ${resto.map((r) => esc(r.titulo)).join(' · ')}.</p>` : ''}\n<h3>${L.detalle}</h3>\n<table style=\"border-collapse:collapse;font-size:14px\">${a.checks.filter((c) => c.weight > 0).map(fila).join('')}</table>\n${comps.length ? `<h3>${L.comp}</h3><p>${L.compTxt(comps.length, a.avgRating, a.medianReviews)}</p>` : ''}\n<div style=\"border:2px solid #1a73e8;border-radius:8px;padding:16px;margin-top:24px\">\n<h3 style=\"margin-top:0\">${L.ofertaT}</h3>\n<ul>${L.oferta.map((o) => `<li>${o}</li>`).join('')}</ul>\n${link ? `<p><a href=\"${esc(link)}\" style=\"display:inline-block;background:#1a73e8;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold\">${esc(L.boton(precio.texto))}</a></p><p style=\"color:#555;font-size:13px\">${L.pago}</p>` : `<p>${L.sinLink}</p>`}\n</div>\n<p style=\"color:#777;font-size:12px;margin-top:24px\">${L.pie(hoy())}</p>\n</div>`;\nreturn [{ json: { para: pedido.email, asunto: L.asunto(a.puntaje), html, linkOk: !!link,\n  fila: { id, fecha: hoy(), email: pedido.email, pais: pedido.pais, place_id: place.placeId, puntaje: a.puntaje,\n    precio: precio ? `${precio.monto} ${precio.moneda}` : '', estado: link ? 'ofrecido' : 'sin_link', mp_pago_id: '', fecha_entrega: '' } } }];\n"
+      },
+      "id": "91d29a3b-707b-5a0a-9dc9-dcaff38a1282",
+      "name": "Armar informe gratis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2860,
         200
       ]
     },
@@ -375,13 +551,13 @@
           "appendAttribution": false
         }
       },
-      "id": "d1518a92-81f0-5853-bdf4-d048ae8fcc13",
-      "name": "Mandar informe",
+      "id": "58f31bd3-0e80-5734-8fc6-aa9d0a7942fc",
+      "name": "Mandar informe gratis",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        2200,
-        120
+        3080,
+        100
       ],
       "credentials": {
         "smtp": {
@@ -399,7 +575,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2200,
+        3080,
         300
       ]
     },
@@ -432,7 +608,7 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2420,
+        3300,
         300
       ],
       "credentials": {
@@ -444,7 +620,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst p = $('Validar y buscar').first().json;\nreturn [{ json: { para: p.email, asunto: 'No encontramos tu negocio en Google Maps',\n  html: `<p>Buscamos <strong>${esc(p.negocio)}</strong> en ${esc(p.direccion)} y Google Maps no devolvió resultados.</p><p>Respondé este email con el link de tu perfil de Google Maps y te mandamos la auditoría.</p>` } }];\n"
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst p = $('Validar y buscar').first().json;\nconst pt = p.lang === 'pt';\nreturn [{ json: { para: p.email,\n  asunto: pt ? 'Não encontramos seu negócio no Google Maps' : 'No encontramos tu negocio en Google Maps',\n  html: pt\n    ? `<p>Procuramos <strong>${esc(p.negocio)}</strong> em ${esc(p.direccion)} e o Google Maps não retornou resultados.</p><p>Responda este e-mail com o link do seu perfil no Google Maps e enviamos a auditoria.</p>`\n    : `<p>Buscamos <strong>${esc(p.negocio)}</strong> en ${esc(p.direccion)} y Google Maps no devolvió resultados.</p><p>Respondé este email con el link de tu perfil de Google Maps y te mandamos la auditoría.</p>` } }];\n"
       },
       "id": "cdd66996-f9cc-5fe8-bf02-691f87bb45d2",
       "name": "Armar 'no lo encontré'",
@@ -593,18 +769,80 @@
       "main": [
         [
           {
-            "node": "Puntaje e informe",
+            "node": "Cotización del dólar",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Puntaje e informe": {
+    "Cotización del dólar": {
       "main": [
         [
           {
-            "node": "Mandar informe",
+            "node": "Puntaje y precio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puntaje y precio": {
+      "main": [
+        [
+          {
+            "node": "¿Cobro en reales?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Cobro en reales?": {
+      "main": [
+        [
+          {
+            "node": "MP Brasil: link de pago",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "MP Argentina: link de pago",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MP Brasil: link de pago": {
+      "main": [
+        [
+          {
+            "node": "Armar informe gratis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MP Argentina: link de pago": {
+      "main": [
+        [
+          {
+            "node": "Armar informe gratis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar informe gratis": {
+      "main": [
+        [
+          {
+            "node": "Mandar informe gratis",
             "type": "main",
             "index": 0
           },

@@ -93,6 +93,36 @@
               "name": "linkPagoAgencia",
               "value": "PEGAR_LINK_MP_AGENCIA",
               "type": "string"
+            },
+            {
+              "id": "12dc5c44-55da-5122-9459-f4b41d216906",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "66fc8196-8f55-5109-a527-fd4646772847",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "1f5cc7d3-c3d1-5f96-9166-58923376a465",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "c61f1f56-2b43-5cc0-8034-444072b6df9b",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "5a5d18ed-565a-527b-80f8-24d04032a994",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
             }
           ]
         },

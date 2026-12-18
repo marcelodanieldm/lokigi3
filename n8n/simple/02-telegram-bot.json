@@ -105,6 +105,36 @@
               "name": "linkPagoAgencia",
               "value": "PEGAR_LINK_MP_AGENCIA",
               "type": "string"
+            },
+            {
+              "id": "3b9a6d34-6fe6-5ab0-9837-be92d1f49fc6",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "9e13e48a-3872-5cf8-b1b7-207b35bf1f2f",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "bd661fa7-2613-5cc8-9e5e-5e316ddc6919",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "c5358f47-3f35-541d-b793-bd1fc2be05a6",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "800fa969-15ff-58fe-b924-2b9bf0d2f3a0",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
             }
           ]
         },
@@ -155,7 +185,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst m = $('Mensaje al bot').first().json.message ?? {};\nconst chatId = String(m.chat?.id ?? '');\nconst texto = String(m.text ?? '').trim();\nconst clientes = $('Leer clientes').all().map((i) => i.json).filter((c) => c.id);\nlet vincular = null;\nlet respuesta;\nconst start = /^\\/start(?:@\\w+)?\\s+([A-Z0-9]{6,12})$/i.exec(texto);\nif (/^\\/id\\b/i.test(texto)) {\n  respuesta = `Tu chat id es <code>${esc(chatId)}</code>`;\n} else if (start) {\n  const c = clientes.find((x) => String(x.codigo_telegram).toUpperCase() === start[1].toUpperCase());\n  if (c) {\n    vincular = { id: c.id, telegram_chat_id: chatId };\n    respuesta = `¡Listo! Desde ahora te mando acá las reseñas nuevas de <b>${esc(c.negocio)}</b> con la respuesta sugerida, lista para copiar y pegar en Google.`;\n  } else {\n    respuesta = 'No encontré ese código. Usá el link del email de bienvenida de Lokigi3 o respondé ese email y te ayudamos.';\n  }\n} else {\n  const c = clientes.find((x) => String(x.telegram_chat_id) === chatId);\n  respuesta = c\n    ? `Estás conectado a <b>${esc(c.negocio)}</b>. Cuando llegue una reseña nueva te la mando acá. Para dudas, respondé el email de bienvenida.`\n    : 'Hola, soy el bot de Lokigi3. Para conectarte, usá el link del email de bienvenida.';\n}\nreturn [{ json: { chatId, respuesta, vincular } }];\n"
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst m = $('Mensaje al bot').first().json.message ?? {};\nconst chatId = String(m.chat?.id ?? '');\nconst texto = String(m.text ?? '').trim();\nconst clientes = $('Leer clientes').all().map((i) => i.json).filter((c) => c.id);\nlet vincular = null;\nlet respuesta;\nconst start = /^\\/start(?:@\\w+)?\\s+([A-Z0-9]{6,12})$/i.exec(texto);\nif (/^\\/id\\b/i.test(texto)) {\n  respuesta = `Tu chat id es <code>${esc(chatId)}</code>`;\n} else if (start) {\n  const c = clientes.find((x) => String(x.codigo_telegram).toUpperCase() === start[1].toUpperCase());\n  if (c) {\n    vincular = { id: c.id, telegram_chat_id: chatId };\n    respuesta = `¡Listo! Desde ahora te mando acá las reseñas nuevas de <b>${esc(c.negocio)}</b> con la respuesta sugerida, lista para copiar y pegar en Google.`;\n  } else {\n    respuesta = 'No encontré ese código. Usá el link del email de bienvenida de Lokigi3 o respondé ese email y te ayudamos.';\n  }\n} else {\n  const c = clientes.find((x) => String(x.telegram_chat_id) === chatId);\n  respuesta = c\n    ? `Estás conectado a <b>${esc(c.negocio)}</b>. Cuando llegue una reseña nueva te la mando acá. Para dudas, respondé el email de bienvenida.`\n    : 'Hola, soy el bot de Lokigi3. Para conectarte, usá el link del email de bienvenida.';\n}\nreturn [{ json: { chatId, respuesta, vincular } }];\n"
       },
       "id": "304f86fe-5b33-5989-873b-6187ad09bc74",
       "name": "Interpretar",

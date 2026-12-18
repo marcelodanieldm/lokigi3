@@ -99,6 +99,36 @@
               "name": "linkPagoAgencia",
               "value": "PEGAR_LINK_MP_AGENCIA",
               "type": "string"
+            },
+            {
+              "id": "b4b9d975-8a7c-5619-95bb-a8d6b2ab514c",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "e889f9e9-c919-5053-9fd3-e3c448e9c7a9",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "d7581d57-2ec0-567d-8a20-7eccac96b684",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "3203d3a6-0fe7-5ce9-868f-070987816c50",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "35749a13-9fd7-5968-ac19-cc0a477fd37d",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
             }
           ]
         },
@@ -190,7 +220,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst pa = $('Consultar suscripción').first().json;\nconst clientes = $('Leer clientes').all().map((i) => i.json).filter((c) => c.id);\nconst email = String(pa.payer_email ?? '').toLowerCase().trim();\nconst c = clientes.find((x) => x.mp_preapproval_id && x.mp_preapproval_id === pa.id)\n  ?? clientes.find((x) => pa.external_reference && x.id === pa.external_reference)\n  ?? clientes.find((x) => email && String(x.email).toLowerCase().trim() === email);\nconst estado = { authorized: 'activo', paused: 'pausado', cancelled: 'baja' }[pa.status];\nconst resumen = `${pa.reason ?? 'Suscripción'} · ${pa.status} · ${pa.auto_recurring?.transaction_amount ?? ''} ${pa.auto_recurring?.currency_id ?? ''} · ${email || 'sin email'} · id ${pa.id}`;\nif (!estado) return [];  // pending: todavía no pagó\nif (!c) return [{ json: { encontrado: false, resumen } }];\nconst plan = /agencia/i.test(pa.reason ?? '') ? 'Agencia' : /pro/i.test(pa.reason ?? '') ? 'Pro' : /esencial/i.test(pa.reason ?? '') ? 'Esencial' : c.plan;\nreturn [{ json: {\n  encontrado: true, resumen, negocio: c.negocio, para: c.email,\n  bienvenida: estado === 'activo' && c.estado !== 'activo',\n  cambios: { id: c.id, estado, plan, mp_preapproval_id: pa.id, vence: String(pa.next_payment_date ?? c.vence ?? '').slice(0, 10) },\n} }];\n"
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst pa = $('Consultar suscripción').first().json;\nconst clientes = $('Leer clientes').all().map((i) => i.json).filter((c) => c.id);\nconst email = String(pa.payer_email ?? '').toLowerCase().trim();\nconst c = clientes.find((x) => x.mp_preapproval_id && x.mp_preapproval_id === pa.id)\n  ?? clientes.find((x) => pa.external_reference && x.id === pa.external_reference)\n  ?? clientes.find((x) => email && String(x.email).toLowerCase().trim() === email);\nconst estado = { authorized: 'activo', paused: 'pausado', cancelled: 'baja' }[pa.status];\nconst resumen = `${pa.reason ?? 'Suscripción'} · ${pa.status} · ${pa.auto_recurring?.transaction_amount ?? ''} ${pa.auto_recurring?.currency_id ?? ''} · ${email || 'sin email'} · id ${pa.id}`;\nif (!estado) return [];  // pending: todavía no pagó\nif (!c) return [{ json: { encontrado: false, resumen } }];\nconst plan = /agencia/i.test(pa.reason ?? '') ? 'Agencia' : /pro/i.test(pa.reason ?? '') ? 'Pro' : /esencial/i.test(pa.reason ?? '') ? 'Esencial' : c.plan;\nreturn [{ json: {\n  encontrado: true, resumen, negocio: c.negocio, para: c.email,\n  bienvenida: estado === 'activo' && c.estado !== 'activo',\n  cambios: { id: c.id, estado, plan, mp_preapproval_id: pa.id, vence: String(pa.next_payment_date ?? c.vence ?? '').slice(0, 10) },\n} }];\n"
       },
       "id": "fe269e10-1df3-541e-b679-c21c885f3023",
       "name": "Asociar al cliente",
