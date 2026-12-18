@@ -14,7 +14,7 @@ La app sigue en el repo para cuando haga falta un panel web; esta versión no la
 | Informe completo (pago) | Cuando Mercado Pago aprueba el pago, arma y manda el informe completo: posición aproximada en Maps para la búsqueda del rubro, tabla contra los 3 primeros de la zona, todas las mejoras, plan de 30 días y textos listos de Gemini (descripción, 4 publicaciones, mensajes para pedir reseñas, respuestas modelo, búsquedas clave), link y QR para pedir reseñas. Marca la fila como `entregado` y te avisa la venta por Telegram. | `07-informe-pago.json` |
 | Cobro | Links de suscripción de Mercado Pago. El webhook consulta la suscripción a MP y marca al cliente `activo`, `pausado` o `baja`. | `05-mercadopago.json` |
 | Vencimientos | Todos los días a las 9: aviso 3 días antes de que termine la prueba y, al vencer, pasa a `vencido` (deja de procesar sus reseñas). | `06-vencimientos.json` |
-| Errores | Si cualquier flujo falla, te avisa por Telegram. | `00-errores.json` |
+| Errores | Si cualquier flujo falla, te avisa por email (`adminEmail`). | `00-errores.json` |
 
 A Gemini (tier gratis) no le llegan datos personales: se sacan emails, teléfonos, links y el nombre de quien dejó la reseña.
 
@@ -27,6 +27,12 @@ A Gemini (tier gratis) no le llegan datos personales: se sacan emails, teléfono
 - **Auditorías**: `id, fecha, email, pais, place_id, puntaje, precio, estado, mp_pago_id, fecha_entrega`. `estado`: `ofrecido` (se mandó el gratis con link de pago), `sin_link` (falló Mercado Pago), `entregado`, `entregado_sin_textos` (falló Gemini: mandar los textos a mano). Solo se guarda el place_id de Google, no datos del lugar (política de Places); el informe pago vuelve a consultar Places.
 
 No cambies los nombres de las pestañas ni de las columnas: los flujos los usan.
+
+## Lanzamiento por etapas
+
+**Etapa 1 (decidido 2026-12-18): solo la auditoría paga.** Alcanza con los flujos `00`, `04` y `07` y estas credenciales: cuenta de servicio de Google (planilla), SMTP, Places, Gemini y Mercado Pago (Argentina; Brasil cuando haya cuenta). Los avisos de venta y de errores te llegan por email a `adminEmail`. No hace falta el Gmail de reseñas ni el bot de Telegram.
+
+**Etapa 2: suscripción de reseñas.** Suma los flujos `01`, `02`, `03`, `05` y `06`, el Gmail de reseñas (IMAP) y el bot de Telegram.
 
 ## Instalación
 
@@ -55,7 +61,8 @@ Todos tienen el mismo nodo `Config`. Valores a completar:
 
 - `bandejaResenas`: el Gmail de Lokigi3 del paso 1.
 - `botUsuario`: usuario del bot sin `@`.
-- `adminChatId`: tu chat id (escribile `/id` al bot con el flujo 02 activo).
+- `adminEmail`: dónde te llegan los avisos de ventas y errores (por defecto hola@dmglobal.tech).
+- `adminChatId`: tu chat id (etapa 2; escribile `/id` al bot con el flujo 02 activo).
 - `linkPagoEsencial`, `linkPagoPro`, `linkPagoAgencia`: links de los planes de suscripción de Mercado Pago (Tu negocio → Suscripciones → Crear plan). Poné "Esencial", "Pro" o "Agencia" en el nombre del plan: el flujo 05 lo usa para saber el plan.
 - `precioInformeUSD`: precio del informe completo en dólares (12). Se convierte cada vez con la cotización del día de open.er-api.com: pesos redondeados a la centena para Argentina y otros países, reales terminados en ,90 para Brasil.
 - `tasaARSRespaldo`, `tasaBRLRespaldo`: pesos y reales por dólar a usar solo si la cotización no responde.

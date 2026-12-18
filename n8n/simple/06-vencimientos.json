@@ -56,6 +56,12 @@
               "type": "string"
             },
             {
+              "id": "02d54d62-843f-542d-a0a3-44ab4be05983",
+              "name": "adminEmail",
+              "value": "hola@dmglobal.tech",
+              "type": "string"
+            },
+            {
               "id": "2e9e0224-617f-5247-89ff-ebf40a6a342c",
               "name": "geminiModelo",
               "value": "gemini-3.5-flash-lite",

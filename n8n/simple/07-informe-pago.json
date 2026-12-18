@@ -53,6 +53,12 @@
               "type": "string"
             },
             {
+              "id": "3be87729-0359-5d83-9d6b-db3638c179c0",
+              "name": "adminEmail",
+              "value": "hola@dmglobal.tech",
+              "type": "string"
+            },
+            {
               "id": "65968f7e-cc4e-5d22-b381-cd734d1283e5",
               "name": "geminiModelo",
               "value": "gemini-3.5-flash-lite",
@@ -340,25 +346,27 @@
     },
     {
       "parameters": {
-        "chatId": "={{ $('Config').first().json.adminChatId }}",
-        "text": "=⚠️ Lokigi3 · informe pago: {{ $json.motivo }}. Revisalo a mano.",
-        "additionalFields": {
-          "appendAttribution": false,
-          "disable_web_page_preview": true
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $('Config').first().json.adminEmail }}",
+        "subject": "=⚠️ Lokigi3: revisar un pago del informe",
+        "emailFormat": "text",
+        "text": "=Lokigi3 · informe pago: {{ $json.motivo }}. Revisalo a mano en Mercado Pago y en la planilla.",
+        "options": {
+          "appendAttribution": false
         }
       },
       "id": "f7e921da-93dd-5d1b-8d67-895dd05eac5c",
       "name": "Avisar a Marcelo (revisar pago)",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
       "position": [
         1980,
         480
       ],
       "credentials": {
-        "telegramApi": {
+        "smtp": {
           "id": "",
-          "name": "Lokigi3 bot de Telegram"
+          "name": "Lokigi3 envío de emails (SMTP)"
         }
       }
     },
@@ -593,25 +601,27 @@
     },
     {
       "parameters": {
-        "chatId": "={{ $('Config').first().json.adminChatId }}",
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $('Config').first().json.adminEmail }}",
+        "subject": "=Lokigi3 · venta de un informe completo 🎉",
+        "emailFormat": "text",
         "text": "={{ $('Armar informe completo').first().json.aviso }}",
-        "additionalFields": {
-          "appendAttribution": false,
-          "disable_web_page_preview": true
+        "options": {
+          "appendAttribution": false
         }
       },
       "id": "807ea634-3ee9-57f4-9ee5-a700378e6eff",
       "name": "Avisar a Marcelo (venta)",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
       "position": [
         3740,
         300
       ],
       "credentials": {
-        "telegramApi": {
+        "smtp": {
           "id": "",
-          "name": "Lokigi3 bot de Telegram"
+          "name": "Lokigi3 envío de emails (SMTP)"
         }
       }
     }

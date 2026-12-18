@@ -47,6 +47,12 @@
               "type": "string"
             },
             {
+              "id": "bb5d17ae-1455-5c52-a9c7-6cbce9c58ce0",
+              "name": "adminEmail",
+              "value": "hola@dmglobal.tech",
+              "type": "string"
+            },
+            {
               "id": "16599bc5-ee63-5d2b-9bf9-79331bcfd140",
               "name": "geminiModelo",
               "value": "gemini-3.5-flash-lite",
@@ -140,25 +146,27 @@
     },
     {
       "parameters": {
-        "chatId": "={{ $('Config').first().json.adminChatId }}",
-        "text": "=⚠️ Lokigi3: falló {{ $('Si falla un flujo').first().json.workflow.name }}\nNodo: {{ $('Si falla un flujo').first().json.execution.lastNodeExecuted }}\nError: {{ ($('Si falla un flujo').first().json.execution.error?.message ?? '').slice(0, 500) }}\n{{ $('Si falla un flujo').first().json.execution.url ?? '' }}",
-        "additionalFields": {
-          "appendAttribution": false,
-          "disable_web_page_preview": true
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $('Config').first().json.adminEmail }}",
+        "subject": "=⚠️ Lokigi3: falló {{ $('Si falla un flujo').first().json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Falló el flujo {{ $('Si falla un flujo').first().json.workflow.name }}\nNodo: {{ $('Si falla un flujo').first().json.execution.lastNodeExecuted }}\nError: {{ ($('Si falla un flujo').first().json.execution.error?.message ?? '').slice(0, 1000) }}\n{{ $('Si falla un flujo').first().json.execution.url ?? '' }}",
+        "options": {
+          "appendAttribution": false
         }
       },
       "id": "ad034c1a-8f85-552b-8178-22b9d4409c8e",
       "name": "Avisar a Marcelo",
-      "type": "n8n-nodes-base.telegram",
-      "typeVersion": 1.2,
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
       "position": [
         440,
         300
       ],
       "credentials": {
-        "telegramApi": {
+        "smtp": {
           "id": "",
-          "name": "Lokigi3 bot de Telegram"
+          "name": "Lokigi3 envío de emails (SMTP)"
         }
       }
     }
