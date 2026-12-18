@@ -12,3 +12,8 @@ llama a la API interna de la app con `LOKIGI_INTERNAL_TOKEN`.
    La app hace el trabajo (respuesta sugerida y avisos); n8n solo la despierta.
 
 La llamada lleva el header `Authorization: Bearer <INTERNAL_API_TOKEN>`.
+
+## Versión simple (sin la app)
+
+`simple/` tiene Lokigi3 completo armado solo con n8n + Google Sheet + Gmail/IMAP + Gemini + Telegram + Mercado Pago.
+Ver [simple/README.md](simple/README.md).
