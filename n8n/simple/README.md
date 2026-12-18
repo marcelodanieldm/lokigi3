@@ -64,6 +64,7 @@ Todos tienen el mismo nodo `Config`. Valores a completar:
 - `adminEmail`: dónde te llegan los avisos de ventas y errores (por defecto hola@dmglobal.tech).
 - `adminChatId`: tu chat id (etapa 2; escribile `/id` al bot con el flujo 02 activo).
 - `linkPagoEsencial`, `linkPagoPro`, `linkPagoAgencia`: links de los planes de suscripción de Mercado Pago (Tu negocio → Suscripciones → Crear plan). Poné "Esencial", "Pro" o "Agencia" en el nombre del plan: el flujo 05 lo usa para saber el plan.
+- `modoPrueba`: `si` mientras Mercado Pago use credenciales de prueba. Los links de pago salen en modo sandbox, no se manda el email del comprador a Mercado Pago, los asuntos llevan `[PRUEBA]` y en la planilla el estado termina en `_prueba`. Para pagar usá un usuario comprador de prueba y las tarjetas de prueba de Mercado Pago (Tus integraciones → Cuentas de prueba). Al salir a vender: cambiá las credenciales por las de producción y poné `no`.
 - `precioInformeUSD`: precio del informe completo en dólares (12). Se convierte cada vez con la cotización del día de open.er-api.com: pesos redondeados a la centena para Argentina y otros países, reales terminados en ,90 para Brasil.
 - `tasaARSRespaldo`, `tasaBRLRespaldo`: pesos y reales por dólar a usar solo si la cotización no responde.
 - `sheetId` ya viene con la planilla creada. `geminiModelo`, `region` y `diasPrueba` tienen valores por defecto.

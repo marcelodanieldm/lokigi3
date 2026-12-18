@@ -113,6 +113,12 @@
               "type": "string"
             },
             {
+              "id": "e97ed2fa-aabf-575c-9da4-550ef62d201a",
+              "name": "modoPrueba",
+              "value": "si",
+              "type": "string"
+            },
+            {
               "id": "3b9a6d34-6fe6-5ab0-9837-be92d1f49fc6",
               "name": "precioInformeUSD",
               "value": "12",
