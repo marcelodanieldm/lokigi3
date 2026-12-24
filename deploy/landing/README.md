@@ -3,7 +3,7 @@
 Sitio estático en https://lokigi3.dmglobal.tech.
 
 - Los archivos están en `site/`: `index.html`, `estilos.css` y `privacidad/index.html`. Las ilustraciones son SVG dentro del HTML, sin imágenes externas.
-- Los botones "Probar gratis" y "Auditar mi perfil" apuntan a los formularios de n8n (`/form/lokigi3-alta` y `/form/lokigi3-auditoria`, ver `n8n/simple/`).
+- "Probar gratis" apunta al formulario de n8n `/form/lokigi3-alta`. "Auditar mi perfil" va a `auditoria/index.html`: el cliente busca su negocio con sugerencias de Google Maps (webhook `lokigi3-sugerir`, flujo 09) y la página pide la auditoría con el lugar elegido (webhook `lokigi3-auditoria-web`, flujo 04). El formulario `/form/lokigi3-auditoria` queda como alternativa.
 
 ## Publicar un cambio
 

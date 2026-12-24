@@ -1,0 +1,502 @@
+{
+  "name": "Lokigi3 · 01 Alta de cliente (formulario)",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Sumá tu negocio a Lokigi3",
+        "formDescription": "Te avisamos cada reseña nueva de Google con una respuesta lista para copiar y pegar. 14 días gratis, sin tarjeta. Al enviar aceptás la política de privacidad: https://lokigi3.dmglobal.tech/privacidad",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Nombre del negocio",
+              "requiredField": true,
+              "placeholder": "Panadería La Espiga"
+            },
+            {
+              "fieldLabel": "Dirección o ciudad",
+              "requiredField": true,
+              "placeholder": "Av. Corrientes 1234, CABA"
+            },
+            {
+              "fieldLabel": "Link de Google Maps (opcional)",
+              "placeholder": "https://maps.app.goo.gl/..."
+            },
+            {
+              "fieldLabel": "Tu nombre",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email donde recibís los avisos de Google",
+              "fieldType": "email",
+              "requiredField": true,
+              "placeholder": "el Gmail que administra tu perfil de Google"
+            },
+            {
+              "fieldLabel": "Tono de las respuestas",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Cercano y cálido"
+                  },
+                  {
+                    "option": "Formal y profesional"
+                  },
+                  {
+                    "option": "Divertido y relajado"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Indicaciones extra (opcional)",
+              "fieldType": "textarea",
+              "placeholder": "Ej.: firmá como 'El equipo de La Espiga'; ofrecé escribir a reservas@..."
+            },
+            {
+              "fieldLabel": "Plan",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Esencial (USD 15/mes, 1 local)"
+                  },
+                  {
+                    "option": "Pro (USD 35/mes, hasta 3 locales)"
+                  },
+                  {
+                    "option": "Agencia (USD 99/mes, hasta 15 locales)"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "lokigi3-alta",
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "¡Listo! Te mandamos un email con los 2 pasos para empezar a recibir tus reseñas."
+            }
+          }
+        }
+      },
+      "id": "f6d54753-bd5b-5386-9e1d-49388a3b1acb",
+      "name": "Formulario de alta",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "a81d3dbe-755f-5da9-abb2-620c055800bf"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "48e93c7d-39ba-5c23-a5f4-8dc1510b2d0d",
+              "name": "sheetId",
+              "value": "1mb1p1yK0ZkCcdNJE8Q_ZryT3FZGmpSGFqv07uqyT3Rc",
+              "type": "string"
+            },
+            {
+              "id": "bf35bb10-719c-5f2f-897c-e9e4ca00270d",
+              "name": "bandejaResenas",
+              "value": "PEGAR_GMAIL_DE_LOKIGI3@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "5991db6f-4b91-57ac-b3ca-ec7511def2d0",
+              "name": "remitente",
+              "value": "Lokigi3 <hola@dmglobal.tech>",
+              "type": "string"
+            },
+            {
+              "id": "c06921b4-cc0d-5d9c-84db-59ab45e61534",
+              "name": "botUsuario",
+              "value": "PEGAR_USUARIO_DEL_BOT_SIN_ARROBA",
+              "type": "string"
+            },
+            {
+              "id": "249deced-5cf7-5eee-897f-0cca6402ff16",
+              "name": "adminChatId",
+              "value": "PEGAR_TU_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "4dfcc3e6-38f7-5892-9450-2365954b6f81",
+              "name": "adminEmail",
+              "value": "hola@dmglobal.tech",
+              "type": "string"
+            },
+            {
+              "id": "8ab8688b-fcf4-5821-ace0-8c0d0c6629fb",
+              "name": "geminiModelo",
+              "value": "gemini-3.5-flash-lite",
+              "type": "string"
+            },
+            {
+              "id": "66a991bc-4bf4-57f6-9b0a-2f982d970b79",
+              "name": "region",
+              "value": "AR",
+              "type": "string"
+            },
+            {
+              "id": "f1424f75-14dd-565c-a18e-c683a7f5bbdc",
+              "name": "diasPrueba",
+              "value": "14",
+              "type": "string"
+            },
+            {
+              "id": "36afedce-639b-5839-8b5f-19341b7ea2c5",
+              "name": "urlAlta",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-alta",
+              "type": "string"
+            },
+            {
+              "id": "4a208c0c-c60e-55d8-8956-7de59cd32cbc",
+              "name": "urlAuditoria",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-auditoria",
+              "type": "string"
+            },
+            {
+              "id": "12611699-14ca-50a1-be60-676accb4a32f",
+              "name": "linkPagoEsencial",
+              "value": "PEGAR_LINK_MP_ESENCIAL",
+              "type": "string"
+            },
+            {
+              "id": "01114fbf-5a6c-50d9-98dc-78e2a042e550",
+              "name": "linkPagoPro",
+              "value": "PEGAR_LINK_MP_PRO",
+              "type": "string"
+            },
+            {
+              "id": "6117bffb-2c16-526b-a38a-4f7e0172b884",
+              "name": "linkPagoAgencia",
+              "value": "PEGAR_LINK_MP_AGENCIA",
+              "type": "string"
+            },
+            {
+              "id": "aca0330d-a2fa-55f7-9833-77bba1556d0c",
+              "name": "modoPrueba",
+              "value": "si",
+              "type": "string"
+            },
+            {
+              "id": "190ba486-0c9b-5b98-b29d-81bcb461ad95",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "2c50c211-9b99-5f3f-902d-82917c719a23",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "bc860510-5fea-5119-b23c-1f79b1a4ab13",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "d540a12a-da15-5f91-a677-d321ee73cc9c",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "0b0f8910-6649-51ae-bb5b-c6abc5b8ddd0",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "e5b6e02a-0fa7-555d-8d60-1b713d34f131",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst f = $('Formulario de alta').first().json;\nconst cfg = $('Config').first().json;\nconst al = (n) => Array.from({ length: n }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');\nconst tono = [f['Tono de las respuestas'], f['Indicaciones extra (opcional)']].filter((s) => s && String(s).trim()).join('. ');\nconst fila = {\n  id: 'C' + Date.now().toString(36).toUpperCase(),\n  fecha_alta: hoy(),\n  nombre: String(f['Tu nombre'] ?? '').trim(),\n  negocio: String(f['Nombre del negocio'] ?? '').trim(),\n  direccion: String(f['Dirección o ciudad'] ?? '').trim(),\n  maps_url: String(f['Link de Google Maps (opcional)'] ?? '').trim(),\n  place_id: '',\n  email: String(f['Email donde recibís los avisos de Google'] ?? '').trim().toLowerCase(),\n  telegram_chat_id: '',\n  codigo_telegram: al(8),\n  tono,\n  plan: String(f['Plan'] ?? 'Esencial').split(' ')[0],\n  estado: 'prueba',\n  vence: sumarDias(hoy(), Number(cfg.diasPrueba) || 14),\n  mp_preapproval_id: '',\n  notas: '',\n};\nreturn [{ json: { fila, busqueda: { textQuery: `${fila.negocio}, ${fila.direccion}`, languageCode: 'es', regionCode: cfg.region, pageSize: 1 } } }];\n"
+      },
+      "id": "993cd45c-e4eb-50c1-ba6c-f2f795053b8a",
+      "name": "Preparar cliente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:searchText",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "places.id"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.busqueda) }}"
+      },
+      "id": "aa620e0d-32cc-55f5-9ad4-9a4dfe096322",
+      "name": "Places: buscar el negocio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Places API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const fila = { ...$('Preparar cliente').first().json.fila };\nfila.place_id = $input.first().json?.places?.[0]?.id ?? '';\nreturn [{ json: fila }];\n"
+      },
+      "id": "97d3296c-e1f5-524e-ac96-02289caa6857",
+      "name": "Fila del cliente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clientes"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "d08775ac-3069-5376-b716-93187ce8b934",
+      "name": "Guardar cliente",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        300
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst cfg = $('Config').first().json;\nconst c = $('Fila del cliente').first().json;\nconst tg = `https://t.me/${cfg.botUsuario}?start=${c.codigo_telegram}`;\nconst html = `\n<p>Hola ${esc(c.nombre)}, ¡gracias por sumar <strong>${esc(c.negocio)}</strong> a Lokigi3!</p>\n<p>Con 2 pasos empezás a recibir cada reseña nueva con una respuesta lista para copiar y pegar:</p>\n<p><strong>1. Reenviá tus avisos de reseñas de Google</strong> (una sola vez, desde ${esc(c.email)}):</p>\n<ol>\n  <li>En Gmail, entrá a Configuración → Ver toda la configuración → <em>Reenvío y correo POP/IMAP</em> → <em>Agregar una dirección de reenvío</em> y poné <strong>${esc(cfg.bandejaResenas)}</strong>.</li>\n  <li>Gmail te va a pedir un código: te lo reenviamos por email en un par de minutos. Pegalo y confirmá.</li>\n  <li>Creá un filtro: en la búsqueda poné <em>from:(businessprofile-noreply@google.com)</em> → <em>Crear filtro</em> → <em>Reenviar a</em> ${esc(cfg.bandejaResenas)}.</li>\n</ol>\n<p><strong>2. Recibí las respuestas por Telegram</strong> (recomendado): tocá <a href=\"${esc(tg)}\">${esc(tg)}</a> y apretá <em>Iniciar</em>. Si no usás Telegram, te llegan a este email.</p>\n<p>Tu prueba gratis dura hasta el <strong>${esc(c.vence)}</strong>. Para seguir después, suscribite acá: <a href=\"${esc(linkPago(cfg, c.plan))}\">${esc(linkPago(cfg, c.plan))}</a></p>\n<p>¿Dudas? Respondé este email.</p>`;\nreturn [\n  { json: { para: c.email, asunto: `Bienvenido a Lokigi3: 2 pasos para empezar`, html } },\n];\n"
+      },
+      "id": "751b8779-e57a-506b-a135-b87a7b6aeb22",
+      "name": "Armar bienvenida",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $json.para }}",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1638d885-39d9-5fb2-9a86-2bec6656de4c",
+      "name": "Mandar bienvenida",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        220
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "Lokigi3 envío de emails (SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.adminChatId }}",
+        "text": "=Lokigi3: alta nueva 🎉\n{{ $('Fila del cliente').first().json.negocio }} ({{ $('Fila del cliente').first().json.plan }})\n{{ $('Fila del cliente').first().json.email }}\nplace_id: {{ $('Fila del cliente').first().json.place_id || 'no encontrado, revisalo' }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "e0efdbb7-4d51-58d6-82ba-63da491246c7",
+      "name": "Avisar a Marcelo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        400
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Lokigi3 bot de Telegram"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Formulario de alta": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Preparar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar cliente": {
+      "main": [
+        [
+          {
+            "node": "Places: buscar el negocio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Places: buscar el negocio": {
+      "main": [
+        [
+          {
+            "node": "Fila del cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fila del cliente": {
+      "main": [
+        [
+          {
+            "node": "Guardar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Guardar cliente": {
+      "main": [
+        [
+          {
+            "node": "Armar bienvenida",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar bienvenida": {
+      "main": [
+        [
+          {
+            "node": "Mandar bienvenida",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Avisar a Marcelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

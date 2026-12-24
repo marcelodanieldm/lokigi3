@@ -1,0 +1,577 @@
+{
+  "name": "Lokigi3 · 05 Cobros: suscripciones de Mercado Pago",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lokigi3-mercadopago",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "c73ec7e2-3e8e-59da-a7ee-c8e6168c9f4a",
+      "name": "Aviso de Mercado Pago",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "c50a1a40-5641-5a1d-bc56-ab34f0927f8a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e14b2d9e-78b3-574d-90b9-efb59ef65f85",
+              "name": "sheetId",
+              "value": "1mb1p1yK0ZkCcdNJE8Q_ZryT3FZGmpSGFqv07uqyT3Rc",
+              "type": "string"
+            },
+            {
+              "id": "6f4ef34a-941a-5c79-a712-68efbc3b1861",
+              "name": "bandejaResenas",
+              "value": "PEGAR_GMAIL_DE_LOKIGI3@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "3a233481-0b10-5a32-b9cf-b931213a1edf",
+              "name": "remitente",
+              "value": "Lokigi3 <hola@dmglobal.tech>",
+              "type": "string"
+            },
+            {
+              "id": "faee1f09-b182-5a5d-bd10-02b90e382ee7",
+              "name": "botUsuario",
+              "value": "PEGAR_USUARIO_DEL_BOT_SIN_ARROBA",
+              "type": "string"
+            },
+            {
+              "id": "3d90637b-b908-55be-85c6-426e8ed38398",
+              "name": "adminChatId",
+              "value": "PEGAR_TU_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "2c08c8d5-5421-5a51-a43c-b279350a6f98",
+              "name": "adminEmail",
+              "value": "hola@dmglobal.tech",
+              "type": "string"
+            },
+            {
+              "id": "a86f241a-4d9f-5513-9fc6-6c5178b94c71",
+              "name": "geminiModelo",
+              "value": "gemini-3.5-flash-lite",
+              "type": "string"
+            },
+            {
+              "id": "c4c65cba-1838-5e97-8adc-325d75b7609d",
+              "name": "region",
+              "value": "AR",
+              "type": "string"
+            },
+            {
+              "id": "7341b2ec-3efe-5a54-8b1f-bca16cf9d006",
+              "name": "diasPrueba",
+              "value": "14",
+              "type": "string"
+            },
+            {
+              "id": "4a4fdc15-3ff1-59f4-9939-4f392194f8d7",
+              "name": "urlAlta",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-alta",
+              "type": "string"
+            },
+            {
+              "id": "29870438-ae82-5c0d-9f00-f85ebfadf200",
+              "name": "urlAuditoria",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-auditoria",
+              "type": "string"
+            },
+            {
+              "id": "b7fbe470-e63f-505a-b1b9-90e16a406705",
+              "name": "linkPagoEsencial",
+              "value": "PEGAR_LINK_MP_ESENCIAL",
+              "type": "string"
+            },
+            {
+              "id": "7a737314-56ee-59ff-b89a-ed44ed810f56",
+              "name": "linkPagoPro",
+              "value": "PEGAR_LINK_MP_PRO",
+              "type": "string"
+            },
+            {
+              "id": "077e4d42-3d9b-570e-8dde-7d17cd2f2d19",
+              "name": "linkPagoAgencia",
+              "value": "PEGAR_LINK_MP_AGENCIA",
+              "type": "string"
+            },
+            {
+              "id": "5ebb0eb6-f5c7-50c3-b0c1-040975980b17",
+              "name": "modoPrueba",
+              "value": "si",
+              "type": "string"
+            },
+            {
+              "id": "b4b9d975-8a7c-5619-95bb-a8d6b2ab514c",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "e889f9e9-c919-5053-9fd3-e3c448e9c7a9",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "d7581d57-2ec0-567d-8a20-7eccac96b684",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "3203d3a6-0fe7-5ce9-868f-070987816c50",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "35749a13-9fd7-5968-ac19-cc0a477fd37d",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "5f2b1d1a-e376-5700-bb12-9678b41b9f6d",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $('Aviso de Mercado Pago').first().json.body ?? {};\nconst q = $('Aviso de Mercado Pago').first().json.query ?? {};\nconst tipo = String(b.type ?? b.topic ?? q.type ?? q.topic ?? '');\nconst id = String(b.data?.id ?? q['data.id'] ?? q.id ?? '');\n// Solo cambios de suscripción. El estado real se consulta a Mercado Pago con nuestro token,\n// así un aviso falso no puede activar a nadie.\nif (!/preapproval/.test(tipo) || !/^[A-Za-z0-9-]{6,64}$/.test(id)) return [];\nreturn [{ json: { id } }];\n"
+      },
+      "id": "b863b099-b587-5656-9978-74522ef3a92f",
+      "name": "Qué llegó",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.mercadopago.com/preapproval/{{ $json.id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "1fc66d56-4f2d-5276-b0c7-23e248e6015b",
+      "name": "Consultar suscripción",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Mercado Pago"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clientes"
+        },
+        "options": {}
+      },
+      "id": "eaec0b7c-a8ba-5519-85d7-368697c8d920",
+      "name": "Leer clientes",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        300
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const esc = (s) => String(s ?? '').replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');\nconst norm = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();\nconst hoy = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Argentina/Buenos_Aires' });\nconst sumarDias = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst colorPuntaje = (n) => (n >= 75 ? '#1a7f37' : n >= 50 ? '#b7791f' : '#c53030');\nconst linkPago = (cfg, plan) => { const p = norm(plan); return p.includes('agencia') ? cfg.linkPagoAgencia : p.includes('pro') ? cfg.linkPagoPro : cfg.linkPagoEsencial; };\n\nconst pa = $('Consultar suscripción').first().json;\nconst clientes = $('Leer clientes').all().map((i) => i.json).filter((c) => c.id);\nconst email = String(pa.payer_email ?? '').toLowerCase().trim();\nconst c = clientes.find((x) => x.mp_preapproval_id && x.mp_preapproval_id === pa.id)\n  ?? clientes.find((x) => pa.external_reference && x.id === pa.external_reference)\n  ?? clientes.find((x) => email && String(x.email).toLowerCase().trim() === email);\nconst estado = { authorized: 'activo', paused: 'pausado', cancelled: 'baja' }[pa.status];\nconst resumen = `${pa.reason ?? 'Suscripción'} · ${pa.status} · ${pa.auto_recurring?.transaction_amount ?? ''} ${pa.auto_recurring?.currency_id ?? ''} · ${email || 'sin email'} · id ${pa.id}`;\nif (!estado) return [];  // pending: todavía no pagó\nif (!c) return [{ json: { encontrado: false, resumen } }];\nconst plan = /agencia/i.test(pa.reason ?? '') ? 'Agencia' : /pro/i.test(pa.reason ?? '') ? 'Pro' : /esencial/i.test(pa.reason ?? '') ? 'Esencial' : c.plan;\nreturn [{ json: {\n  encontrado: true, resumen, negocio: c.negocio, para: c.email,\n  bienvenida: estado === 'activo' && c.estado !== 'activo',\n  cambios: { id: c.id, estado, plan, mp_preapproval_id: pa.id, vence: String(pa.next_payment_date ?? c.vence ?? '').slice(0, 10) },\n} }];\n"
+      },
+      "id": "fe269e10-1df3-541e-b679-c21c885f3023",
+      "name": "Asociar al cliente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "76f3dd23-3107-5a93-8bfa-4ebe13f42307",
+              "leftValue": "={{ $json.encontrado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fa2dfe2b-2112-5bd7-a639-ab1f118f6ad9",
+      "name": "¿Es de un cliente?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: $('Asociar al cliente').first().json.cambios }];\n"
+      },
+      "id": "7712e04e-d928-51ae-a788-d237c093b1c2",
+      "name": "Cambios",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "serviceAccount",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Config').first().json.sheetId }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Clientes"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "6b642dcd-6c93-5e1b-80da-a2c022f180ed",
+      "name": "Actualizar cliente",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1760,
+        200
+      ],
+      "credentials": {
+        "googleApi": {
+          "id": "",
+          "name": "Lokigi3 Google (cuenta de servicio)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.adminChatId }}",
+        "text": "=Lokigi3 · Mercado Pago: {{ $('Asociar al cliente').first().json.negocio }} → {{ $('Asociar al cliente').first().json.cambios.estado }}\n{{ $('Asociar al cliente').first().json.resumen }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "f01363ac-d076-53e3-9d00-13556dd7d784",
+      "name": "Avisar a Marcelo",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1980,
+        200
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Lokigi3 bot de Telegram"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "209c34f0-e4d8-5d6f-952d-2cb6beea72fc",
+              "leftValue": "={{ $('Asociar al cliente').first().json.bienvenida }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e535916b-1e12-58e4-8e29-f476f0d5d44e",
+      "name": "¿Recién activado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $('Asociar al cliente').first().json.para }}",
+        "subject": "Tu suscripción a Lokigi3 está activa",
+        "emailFormat": "html",
+        "html": "=<p>¡Gracias! Tu suscripción de Lokigi3 para <strong>{{ $('Asociar al cliente').first().json.negocio }}</strong> está activa. Seguimos mandándote cada reseña nueva con su respuesta sugerida.</p><p>Podés pausarla o cancelarla cuando quieras desde tu cuenta de Mercado Pago.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "978dadcf-ca9a-5513-a25a-2798b78d582b",
+      "name": "Gracias por suscribirte",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2200,
+        380
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "Lokigi3 envío de emails (SMTP)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Config').first().json.adminChatId }}",
+        "text": "=Lokigi3 · Mercado Pago: llegó una suscripción que no pude asociar a ningún cliente. Copiá el id en la columna mp_preapproval_id de su fila.\n{{ $json.resumen }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_web_page_preview": true
+        }
+      },
+      "id": "23c35500-1c47-5483-bc50-fabb57db365e",
+      "name": "Avisar a Marcelo (sin asociar)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        420
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "",
+          "name": "Lokigi3 bot de Telegram"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Aviso de Mercado Pago": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Qué llegó",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qué llegó": {
+      "main": [
+        [
+          {
+            "node": "Consultar suscripción",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consultar suscripción": {
+      "main": [
+        [
+          {
+            "node": "Leer clientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer clientes": {
+      "main": [
+        [
+          {
+            "node": "Asociar al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Asociar al cliente": {
+      "main": [
+        [
+          {
+            "node": "¿Es de un cliente?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Es de un cliente?": {
+      "main": [
+        [
+          {
+            "node": "Cambios",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar a Marcelo (sin asociar)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cambios": {
+      "main": [
+        [
+          {
+            "node": "Actualizar cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Actualizar cliente": {
+      "main": [
+        [
+          {
+            "node": "Avisar a Marcelo",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "¿Recién activado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Recién activado?": {
+      "main": [
+        [
+          {
+            "node": "Gracias por suscribirte",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

@@ -1,0 +1,216 @@
+{
+  "name": "Lokigi3 · 00 Avisar errores",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "c1328958-d026-5d86-a7af-abb8c39d4213",
+      "name": "Si falla un flujo",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "630c3f81-5f1a-59c3-b5a5-1c79bd811153",
+              "name": "sheetId",
+              "value": "1mb1p1yK0ZkCcdNJE8Q_ZryT3FZGmpSGFqv07uqyT3Rc",
+              "type": "string"
+            },
+            {
+              "id": "29a259e6-d8f3-5be6-b07a-76a74a77588e",
+              "name": "bandejaResenas",
+              "value": "PEGAR_GMAIL_DE_LOKIGI3@gmail.com",
+              "type": "string"
+            },
+            {
+              "id": "1ad007bb-8325-5d87-98c9-5e91636f995d",
+              "name": "remitente",
+              "value": "Lokigi3 <hola@dmglobal.tech>",
+              "type": "string"
+            },
+            {
+              "id": "89b83e4c-d8c0-52db-90a6-2b0b966205a1",
+              "name": "botUsuario",
+              "value": "PEGAR_USUARIO_DEL_BOT_SIN_ARROBA",
+              "type": "string"
+            },
+            {
+              "id": "2da355d2-e1e5-5721-80c2-0e4e07b35d2c",
+              "name": "adminChatId",
+              "value": "PEGAR_TU_CHAT_ID",
+              "type": "string"
+            },
+            {
+              "id": "bb5d17ae-1455-5c52-a9c7-6cbce9c58ce0",
+              "name": "adminEmail",
+              "value": "hola@dmglobal.tech",
+              "type": "string"
+            },
+            {
+              "id": "16599bc5-ee63-5d2b-9bf9-79331bcfd140",
+              "name": "geminiModelo",
+              "value": "gemini-3.5-flash-lite",
+              "type": "string"
+            },
+            {
+              "id": "6ddd6360-903c-5505-986c-3eaa6da36673",
+              "name": "region",
+              "value": "AR",
+              "type": "string"
+            },
+            {
+              "id": "22b26846-dc1c-5578-bd2f-fd6766380324",
+              "name": "diasPrueba",
+              "value": "14",
+              "type": "string"
+            },
+            {
+              "id": "553ef294-1d86-5362-912c-c805aa6f831b",
+              "name": "urlAlta",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-alta",
+              "type": "string"
+            },
+            {
+              "id": "f43c5339-4943-517e-b860-c50db3b26df7",
+              "name": "urlAuditoria",
+              "value": "https://n8n.dmglobal.tech/form/lokigi3-auditoria",
+              "type": "string"
+            },
+            {
+              "id": "02b61b70-62cd-50a7-a384-704f6b8b7ce3",
+              "name": "linkPagoEsencial",
+              "value": "PEGAR_LINK_MP_ESENCIAL",
+              "type": "string"
+            },
+            {
+              "id": "c97a0fa8-dcb7-54a7-8e2b-72d44807f4d1",
+              "name": "linkPagoPro",
+              "value": "PEGAR_LINK_MP_PRO",
+              "type": "string"
+            },
+            {
+              "id": "26b1b7a1-ad57-5f8e-a5c3-7db0c0e260a1",
+              "name": "linkPagoAgencia",
+              "value": "PEGAR_LINK_MP_AGENCIA",
+              "type": "string"
+            },
+            {
+              "id": "f5db5a82-54a1-58f1-b3ee-fe407931065b",
+              "name": "modoPrueba",
+              "value": "si",
+              "type": "string"
+            },
+            {
+              "id": "12dc5c44-55da-5122-9459-f4b41d216906",
+              "name": "precioInformeUSD",
+              "value": "12",
+              "type": "string"
+            },
+            {
+              "id": "66fc8196-8f55-5109-a527-fd4646772847",
+              "name": "tasaARSRespaldo",
+              "value": "PEGAR_PESOS_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "1f5cc7d3-c3d1-5f96-9166-58923376a465",
+              "name": "tasaBRLRespaldo",
+              "value": "PEGAR_REALES_POR_DOLAR",
+              "type": "string"
+            },
+            {
+              "id": "c61f1f56-2b43-5cc0-8034-444072b6df9b",
+              "name": "urlWebhookInforme",
+              "value": "https://n8n.dmglobal.tech/webhook/lokigi3-informe-pago",
+              "type": "string"
+            },
+            {
+              "id": "5a5d18ed-565a-527b-80f8-24d04032a994",
+              "name": "urlLanding",
+              "value": "https://lokigi3.dmglobal.tech",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "6f55d07c-ad16-54c5-af6e-cc24123cea52",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $('Config').first().json.remitente }}",
+        "toEmail": "={{ $('Config').first().json.adminEmail }}",
+        "subject": "=⚠️ Lokigi3: falló {{ $('Si falla un flujo').first().json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Falló el flujo {{ $('Si falla un flujo').first().json.workflow.name }}\nNodo: {{ $('Si falla un flujo').first().json.execution.lastNodeExecuted }}\nError: {{ ($('Si falla un flujo').first().json.execution.error?.message ?? '').slice(0, 1000) }}\n{{ $('Si falla un flujo').first().json.execution.url ?? '' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ad034c1a-8f85-552b-8178-22b9d4409c8e",
+      "name": "Avisar a Marcelo",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "",
+          "name": "Lokigi3 envío de emails (SMTP)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Si falla un flujo": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Avisar a Marcelo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
