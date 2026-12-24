@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auditoría gratis de tu perfil de Google Maps · Lokigi3</title>
+<meta name="description" content="Buscá tu negocio, elegilo y te mandamos por email un puntaje de 0 a 100 con las 3 mejoras que más te convienen.">
+<link rel="stylesheet" href="/estilos.css">
+<style>
+  .pedido { max-width: 520px; margin: 0 auto; }
+  .pedido label { display: block; font-weight: bold; margin: 18px 0 6px; }
+  .pedido input, .pedido select { width: 100%; padding: 12px; font-size: 16px; border: 1px solid #bbb; border-radius: 8px; box-sizing: border-box; background: #fff; }
+  .pedido input:focus, .pedido select:focus { outline: 3px solid #f5b301; outline-offset: 1px; border-color: #0b6e4f; }
+  .pedido button[type=submit] { margin-top: 20px; width: 100%; border: 0; cursor: pointer; font-size: 16px; }
+  .pedido button[disabled] { opacity: .6; cursor: default; }
+  .ayuda { color: #555; font-size: 14px; margin: 6px 0 0; }
+  .buscador { position: relative; }
+  #lista { list-style: none; margin: 4px 0 0; padding: 4px 0; border: 1px solid #bbb; border-radius: 8px; background: #fff;
+           position: absolute; left: 0; right: 0; z-index: 10; box-shadow: 0 6px 18px rgba(0,0,0,.12); max-height: 320px; overflow-y: auto; }
+  #lista li { padding: 10px 12px; cursor: pointer; line-height: 1.3; }
+  #lista li[aria-selected=true], #lista li:hover { background: #e6f4ea; }
+  #lista li .det { display: block; color: #555; font-size: 14px; }
+  #lista .google { cursor: default; color: #666; font-size: 12px; text-align: right; padding: 6px 12px 2px; }
+  #lista .google:hover { background: none; }
+  .elegido { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 12px; border: 2px solid #0b6e4f;
+             border-radius: 8px; background: #f3faf6; }
+  .elegido .det { display: block; color: #555; font-size: 14px; }
+  .elegido button { background: none; border: 0; color: #0b6e4f; text-decoration: underline; cursor: pointer; font-size: 15px; padding: 0; white-space: nowrap; }
+  .aviso { padding: 12px 16px; border-radius: 8px; margin: 16px 0; }
+  .aviso.ok { background: #e6f4ea; color: #0b6e4f; }
+  .aviso.error { background: #fdecea; color: #a12622; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="cabecera">
+  <div class="cont">
+    <a class="logo" href="/">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0b6e4f"/><path d="M16 6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L16 20.8l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#f5b301"/></svg>
+      Lokigi3
+    </a>
+    <nav class="menu"><a class="btn" href="/">Inicio</a></nav>
+  </div>
+</header>
+<main class="sec">
+  <div class="cont">
+    <form id="pedido" class="pedido" novalidate>
+      <h1>Auditoría gratis de tu perfil de Google Maps</h1>
+      <p class="bajada">Buscá tu negocio, elegilo de la lista y te mandamos por email un puntaje de 0 a 100 con las 3 mejoras que más te convienen. · Busque seu negócio, escolha na lista e enviamos por e-mail uma nota de 0 a 100 com as 3 melhorias mais importantes.</p>
+
+      <label for="pais">País</label>
+      <select id="pais" name="pais">
+        <option value="AR">Argentina</option>
+        <option value="BR">Brasil</option>
+        <option value="OTRO">Otro · Outro</option>
+      </select>
+
+      <label for="buscar" id="buscar-label">Tu negocio · Seu negócio</label>
+      <div class="buscador" id="buscador">
+        <input id="buscar" type="text" autocomplete="off" spellcheck="false" placeholder="Ej.: Panadería La Espiga, Palermo"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="lista" aria-describedby="buscar-ayuda">
+        <ul id="lista" role="listbox" aria-labelledby="buscar-label" hidden></ul>
+      </div>
+      <p class="ayuda" id="buscar-ayuda">Escribí el nombre y la zona; las sugerencias aparecen mientras escribís. · Digite o nome e o bairro; as sugestões aparecem enquanto você digita.</p>
+      <div id="elegido" class="elegido" hidden>
+        <div><strong id="elegido-nombre"></strong><span class="det" id="elegido-det"></span></div>
+        <button type="button" id="cambiar">Cambiar · Trocar</button>
+      </div>
+
+      <label for="email">Tu email · Seu e-mail</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+
+      <button class="btn" type="submit" id="enviar">Quiero mi auditoría gratis · Quero minha auditoria grátis</button>
+      <div id="error" class="aviso error" role="alert" hidden></div>
+      <p class="ayuda">¿No aparece tu negocio? <a href="https://n8n.dmglobal.tech/form/lokigi3-auditoria">Pedila con el formulario</a>. · Não aparece? <a href="https://n8n.dmglobal.tech/form/lokigi3-auditoria">Use o formulário</a>.</p>
+      <p class="ayuda">Usamos datos públicos de Google Maps. <a href="/privacidad/">Privacidad</a>.</p>
+    </form>
+
+    <div id="listo" class="pedido" hidden>
+      <h1>¡Listo! · Pronto!</h1>
+      <p class="aviso ok" role="status">En unos minutos te llega la auditoría a tu email. Revisá también la carpeta de spam. · Em alguns minutos a auditoria chega no seu e-mail. Confira também o spam.</p>
+      <p><a href="/">Volver al inicio · Voltar ao início</a></p>
+    </div>
+  </div>
+</main>
+<script>
+(function () {
+  var N8N = 'https://n8n.dmglobal.tech/webhook/';
+  var $ = function (s) { return document.getElementById(s); };
+  var buscar = $('buscar'), lista = $('lista');
+  var sugerencias = [], activa = -1, elegido = null, pedidoN = 0, espera = null;
+  // Token de sesión de Google: agrupa lo que se tipea con el detalle que pide la auditoría.
+  var nuevaSesion = function () {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+    });
+  };
+  var sesion = nuevaSesion();
+
+  var cerrar = function () {
+    lista.hidden = true; buscar.setAttribute('aria-expanded', 'false'); buscar.removeAttribute('aria-activedescendant'); activa = -1;
+  };
+  var marcar = function (i) {
+    activa = i;
+    Array.prototype.forEach.call(lista.querySelectorAll('[role=option]'), function (li, k) { li.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+    if (i >= 0) { buscar.setAttribute('aria-activedescendant', 'opcion-' + i); $('opcion-' + i).scrollIntoView({ block: 'nearest' }); }
+    else buscar.removeAttribute('aria-activedescendant');
+  };
+  var mostrar = function (items) {
+    sugerencias = items; lista.innerHTML = '';
+    if (!items.length) { cerrar(); return; }
+    items.forEach(function (s, i) {
+      var li = document.createElement('li');
+      li.id = 'opcion-' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
+      var n = document.createElement('strong'); n.textContent = s.nombre;
+      var d = document.createElement('span'); d.className = 'det'; d.textContent = s.detalle;
+      li.appendChild(n); li.appendChild(d);
+      li.addEventListener('mousedown', function (ev) { ev.preventDefault(); elegir(i); });
+      lista.appendChild(li);
+    });
+    var g = document.createElement('li'); g.className = 'google'; g.setAttribute('role', 'presentation'); g.textContent = 'Sugerencias de Google Maps';
+    lista.appendChild(g);
+    lista.hidden = false; buscar.setAttribute('aria-expanded', 'true'); marcar(-1);
+  };
+  var pedir = function () {
+    var texto = buscar.value.trim();
+    if (texto.length < 3) { mostrar([]); return; }
+    var n = ++pedidoN;
+    fetch(N8N + 'lokigi3-sugerir', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texto: texto, pais: $('pais').value, sesion: sesion }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (n === pedidoN && !elegido) mostrar(r.sugerencias || []); })
+      .catch(function () { if (n === pedidoN) mostrar([]); });
+  };
+  var elegir = function (i) {
+    elegido = sugerencias[i]; cerrar();
+    $('elegido-nombre').textContent = elegido.nombre; $('elegido-det').textContent = elegido.detalle;
+    $('elegido').hidden = false; $('buscador').hidden = true; $('buscar-ayuda').hidden = true;
+    $('error').hidden = true; $('email').focus();
+  };
+  buscar.addEventListener('input', function () { clearTimeout(espera); espera = setTimeout(pedir, 300); });
+  buscar.addEventListener('keydown', function (ev) {
+    if (lista.hidden) return;
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); marcar(Math.min(activa + 1, sugerencias.length - 1)); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); marcar(Math.max(activa - 1, 0)); }
+    else if (ev.key === 'Enter' && activa >= 0) { ev.preventDefault(); elegir(activa); }
+    else if (ev.key === 'Escape') { cerrar(); }
+  });
+  buscar.addEventListener('blur', function () { setTimeout(cerrar, 150); });
+  $('pais').addEventListener('change', function () { if (!elegido && buscar.value.trim().length >= 3) pedir(); });
+  $('cambiar').addEventListener('click', function () {
+    elegido = null; sesion = nuevaSesion();
+    $('elegido').hidden = true; $('buscador').hidden = false; $('buscar-ayuda').hidden = false;
+    buscar.focus(); buscar.select();
+  });
+
+  var error = function (txt) { $('error').textContent = txt; $('error').hidden = false; };
+  $('pedido').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var email = $('email').value.trim();
+    if (!elegido) { error('Elegí tu negocio de la lista de sugerencias. · Escolha seu negócio na lista de sugestões.'); buscar.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { error('Revisá el email. · Confira o e-mail.'); $('email').focus(); return; }
+    var boton = $('enviar');
+    boton.disabled = true; boton.textContent = 'Enviando… · Enviando…'; $('error').hidden = true;
+    fetch(N8N + 'lokigi3-auditoria-web', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ placeId: elegido.placeId, email: email, pais: $('pais').value, sesion: sesion }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error(r.error || 'error');
+        $('pedido').hidden = true; $('listo').hidden = false;
+      })
+      .catch(function (e) {
+        error(e.message === 'limite'
+          ? 'Ya pediste 3 auditorías hoy con este email. Probá de nuevo mañana. · Você já pediu 3 auditorias hoje. Tente amanhã.'
+          : 'No pudimos pedir la auditoría. Probá de nuevo en un rato. · Não conseguimos pedir a auditoria. Tente de novo daqui a pouco.');
+        boton.disabled = false; boton.textContent = 'Quiero mi auditoría gratis · Quero minha auditoria grátis';
+      });
+  });
+})();
+</script>
+</body>
+</html>

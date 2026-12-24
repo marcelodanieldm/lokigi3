@@ -1,0 +1,239 @@
+{
+  "name": "Lokigi3 · 09 Sugerir lugares mientras el cliente escribe (autocompletado)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lokigi3-sugerir",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://lokigi3.dmglobal.tech"
+        }
+      },
+      "id": "25cdce03-d170-5825-8deb-7b6bcaefaf59",
+      "name": "Pedido de la página",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "a69697ed-1244-5b43-b306-2a6b1181fd28"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body ?? {};\nconst texto = String(b.texto ?? '').trim().slice(0, 100);\nconst pais = String(b.pais ?? '').toUpperCase() === 'BR' ? 'br' : String(b.pais ?? '').toUpperCase() === 'AR' ? 'ar' : null;\n// El token de sesión agrupa las letras tipeadas con el detalle que pide después la auditoría: Google cobra la sesión como un solo detalle.\nconst sesion = /^[0-9a-f-]{20,40}$/i.test(String(b.sesion ?? '')) ? String(b.sesion) : null;\nconst ok = texto.length >= 3 && !!sesion;\nreturn [{ json: { ok, cuerpo: ok ? {\n  input: texto, sessionToken: sesion, languageCode: pais === 'br' ? 'pt-BR' : 'es',\n  ...(pais ? { includedRegionCodes: [pais] } : {}), includeQueryPredictions: false,\n} : null } }];\n"
+      },
+      "id": "827b3578-b256-55c8-ad40-f6956e0da894",
+      "name": "Validar texto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "599362f4-1f65-53e0-b041-c05dcab56eb6",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7841925d-b48e-564c-bb44-51f364c1f5f0",
+      "name": "¿Buscar?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://places.googleapis.com/v1/places:autocomplete",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Goog-FieldMask",
+              "value": "suggestions.placePrediction.placeId,suggestions.placePrediction.structuredFormat"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.cuerpo) }}"
+      },
+      "id": "89c6b254-901b-55cb-8986-db92c57dc177",
+      "name": "Places: autocompletar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        200
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "Lokigi3 Places API key"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": false,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "// Solo se devuelve lo que se muestra en la lista; no se guarda nada.\nconst s = ($input.first().json?.suggestions ?? []).map((x) => x.placePrediction).filter(Boolean).slice(0, 5).map((p) => ({\n  placeId: p.placeId, nombre: p.structuredFormat?.mainText?.text ?? '', detalle: p.structuredFormat?.secondaryText?.text ?? '' }));\nreturn [{ json: { sugerencias: s } }];\n"
+      },
+      "id": "1c16851d-0c98-50f5-adcc-1ce373b3ec2c",
+      "name": "Armar sugerencias",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { sugerencias: [] } }];\n"
+      },
+      "id": "94de26f1-e1a2-5aa2-8e07-29bc109730ca",
+      "name": "Sin búsqueda",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ sugerencias: $json.sugerencias }) }}",
+        "options": {}
+      },
+      "id": "459b4e3b-46e0-5e50-9743-c02e004f18a1",
+      "name": "Responder a la página",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Pedido de la página": {
+      "main": [
+        [
+          {
+            "node": "Validar texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar texto": {
+      "main": [
+        [
+          {
+            "node": "¿Buscar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Buscar?": {
+      "main": [
+        [
+          {
+            "node": "Places: autocompletar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sin búsqueda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Places: autocompletar": {
+      "main": [
+        [
+          {
+            "node": "Armar sugerencias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Armar sugerencias": {
+      "main": [
+        [
+          {
+            "node": "Responder a la página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sin búsqueda": {
+      "main": [
+        [
+          {
+            "node": "Responder a la página",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

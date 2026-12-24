@@ -6,7 +6,7 @@ services:
     container_name: lokigi3-landing
     restart: unless-stopped
     environment:
-      PARTES: "3"
+      PARTES: "4"
     command:
       - /bin/sh
       - -c
